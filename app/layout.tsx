@@ -14,11 +14,11 @@ const oswald = Oswald({
 
 export const metadata: Metadata = {
   title: {
-    default: "Rohit Varadarajan | Official Website",
-    template: "%s | Rohit Varadarajan",
+    default: "Rohith Varadarajan | Official Website",
+    template: "%s | Rohith Varadarajan",
   },
   description:
-    "Explore the music, performances, biography and official updates of Rohit Varadarajan.",
+    "Explore the music, performances, biography and official updates of Rohith Varadarajan.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

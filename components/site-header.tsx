@@ -15,7 +15,7 @@ export default function SiteHeader() {
                     href="/"
                     className="font-serif text-2xl font-medium tracking-tight"
                 >
-                    Rohit Varadarajan
+                    Rohith Varadarajan
                 </Link>
 
                 <nav aria-label="Main navigation">
