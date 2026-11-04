@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Oswald } from "next/font/google";
 import SiteHeader from "@/components/site-header";
 import "./globals.css";
+import SiteFooter from "@/components/site-footer";
+
 
 const oswald = Oswald({
   variable: "--font-oswald",
@@ -23,8 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${oswald.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        {children}
+       <SiteHeader />
+{children}
+<SiteFooter />
       </body>
     </html>
   );

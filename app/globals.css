@@ -53,6 +53,7 @@ h4 {
   font-family: var(--font-heading), serif;
   font-weight: 500;
   line-height: 1.1;
+  color: var(--accent);
 }
 
 a {
