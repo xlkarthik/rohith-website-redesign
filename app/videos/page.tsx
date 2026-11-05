@@ -1,6 +1,31 @@
 import Link from "next/link";
+import { client } from "@/sanity/lib/client";
 
-export default function Videos() {
+const videosQuery = `*[_type == "video" && featuredOnHomepage != true]
+  | order(displayOrder asc)[0...4] {
+    _id,
+    title,
+    youtubeUrl,
+    description
+  }`;
+
+function getYouTubeEmbedUrl(url: string) {
+  const videoId = new URL(url).searchParams.get("v") ||
+    url.match(/youtu\.be\/([^?&]+)/)?.[1] ||
+    url.match(/youtube\.com\/(?:embed|shorts)\/([^?&]+)/)?.[1];
+
+  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+}
+
+type Video = {
+  _id: string;
+  title: string;
+  youtubeUrl: string;
+  description?: string | null;
+};
+
+export default async function Videos() {
+  const videos = await client.fetch<Video[]>(videosQuery);
   return (
     <main className="flex-1">
       {/* Page introduction */}
@@ -21,28 +46,7 @@ export default function Videos() {
         </p>
       </section>
 
-      {/* Featured performance */}
-      <section className="border-t border-[var(--border)]">
-        <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-24">
-          <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Featured performance
-          </p>
 
-          <div className="flex aspect-video items-center justify-center bg-[var(--surface)]">
-            <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Featured YouTube video to be supplied
-            </p>
-          </div>
-
-          <h2 className="mt-8 text-3xl md:text-4xl">
-            Featured performance title
-          </h2>
-
-          <p className="mt-3 text-sm text-[var(--muted)]">
-            Video description to be supplied.
-          </p>
-        </div>
-      </section>
 
       {/* Video gallery */}
       <section className="border-t border-[var(--border)]">
@@ -56,24 +60,44 @@ export default function Videos() {
           </h2>
 
           <div className="mt-12 grid gap-10 md:grid-cols-2">
-            {[1, 2, 3, 4].map((video) => (
-              <div key={video}>
-                <div className="flex aspect-video items-center justify-center bg-[var(--surface)]">
-                  <span className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-                    Video {video}
-                  </span>
-                </div>
+  {videos.map((video) => {
+    const embedUrl = getYouTubeEmbedUrl(video.youtubeUrl);
 
-                <h3 className="mt-5 text-2xl">
-                  Performance title
-                </h3>
+    return (
+      <div key={video._id}>
+        <div className="aspect-video bg-[var(--surface)]">
+          {embedUrl ? (
+            <iframe
+              src={embedUrl}
+              title={video.title}
+              className="h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              loading="lazy"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <span className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+                Video unavailable
+              </span>
+            </div>
+          )}
+        </div>
 
-                <p className="mt-2 text-sm text-[var(--muted)]">
-                  Video details to be supplied.
-                </p>
-              </div>
-            ))}
-          </div>
+        <h3 className="mt-5 text-2xl">
+          {video.title}
+        </h3>
+
+        {video.description && (
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            {video.description}
+          </p>
+        )}
+      </div>
+    );
+  })}
+</div>
         </div>
       </section>
 

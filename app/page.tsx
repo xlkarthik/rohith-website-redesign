@@ -1,7 +1,36 @@
 
 import Link from "next/link";
+import Image from "next/image";
+import { client } from "@/sanity/lib/client";
+import { urlFor } from "@/sanity/lib/image";
 
-export default function Home() {
+const homepageQuery = `*[_type == "homePage"][0]{
+  heroImage,
+  heroImageAlt,
+  imageBelowHero,
+  imageBelowHeroAlt
+}`;
+const featuredVideoQuery = `*[_type == "video" && featuredOnHomepage == true][0]{
+  _id,
+  title,
+  youtubeUrl,
+  description
+}`;
+
+function getYouTubeEmbedUrl(url: string) {
+  const videoId =
+    new URL(url).searchParams.get("v") ||
+    url.match(/youtu\.be\/([^?&]+)/)?.[1] ||
+    url.match(/youtube\.com\/(?:embed|shorts)\/([^?&]+)/)?.[1];
+
+  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+}
+
+export default async function Home() {
+  const [homepage, featuredVideo] = await Promise.all([
+  client.fetch(homepageQuery),
+  client.fetch(featuredVideoQuery),
+]);
   return (
     <main className="flex-1">
       {/* Hero section */}
@@ -41,21 +70,49 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Temporary artist photograph placeholder */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface)]">
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center">
-            <span className="font-serif text-5xl text-[var(--accent)]">
-              RV
-            </span>
-            <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Artist portrait
-            </p>
-            <p className="text-xs text-[var(--muted)]">
-              Photograph to be supplied
-            </p>
-          </div>
-        </div>
+        {/* Artist photograph from Sanity */}
+<div className="relative aspect-[4/3] w-full overflow-hidden">
+  {homepage?.heroImage && (
+    <Image
+      src={urlFor(homepage.heroImage)
+  .width(500)
+  .fit("max")
+  .auto("format")
+  .url()}
+      alt={homepage.heroImageAlt || "Rohith Varadarajan performing on a grand piano"}
+      fill
+      sizes="(max-width: 768px) 100vw, 50vw"
+      className="object-contain"
+      fetchPriority="high"
+    />
+  )}
+</div>
       </section>
+
+            {/* Trophy photograph from Sanity */}
+      {homepage?.imageBelowHero && (
+        <section className="border-t border-[var(--border)]">
+                 <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-16">
+            <div className="mx-auto w-full max-w-[320px]">
+              <Image
+                src={urlFor(homepage.imageBelowHero)
+                  .width(400)
+                  .fit("max")
+                  .auto("format")
+                  .url()}
+                alt={
+                  homepage.imageBelowHeroAlt?.trim() ||
+                  "Rohith Varadarajan holding his award"
+                }
+                width={1200}
+                height={1600}
+                sizes="320px"
+                className="block h-auto w-full"
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Introduction */}
       <section className="border-t border-[var(--border)]">
@@ -102,11 +159,25 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="mt-10 flex aspect-video items-center justify-center bg-[var(--surface)]">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Featured performance to be added
-          </p>
-        </div>
+        <div className="mt-10 aspect-video bg-[var(--surface)]">
+  {featuredVideo && getYouTubeEmbedUrl(featuredVideo.youtubeUrl) ? (
+    <iframe
+      src={getYouTubeEmbedUrl(featuredVideo.youtubeUrl)!}
+      title={featuredVideo.title}
+      className="h-full w-full"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+      loading="lazy"
+    />
+  ) : (
+    <div className="flex h-full items-center justify-center">
+      <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+        Featured performance to be added
+      </p>
+    </div>
+  )}
+</div>
       </section>
     </main>
   );
