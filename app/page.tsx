@@ -3,34 +3,122 @@ import Link from "next/link";
 import Image from "next/image";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
+// Client component responsible for carousel navigation and slide display.
+import HomepageCarousel, {
+  type CarouselSlide,
+} from "@/components/homepage-carousel";
 
+// Fetch homepage images and featured publication details together.
 const homepageQuery = `*[_type == "homePage"][0]{
   heroImage,
   heroImageAlt,
   imageBelowHero,
-  imageBelowHeroAlt
-}`;
-const featuredVideoQuery = `*[_type == "video" && featuredOnHomepage == true][0]{
-  _id,
-  title,
-  youtubeUrl,
-  description
+  imageBelowHeroAlt,
+  featuredPostTitle,
+  featuredPostImage,
+  featuredPostImageAlt,
+  featuredPostDescription,
+  featuredPostUrl
 }`;
 
-function getYouTubeEmbedUrl(url: string) {
-  const videoId =
-    new URL(url).searchParams.get("v") ||
-    url.match(/youtu\.be\/([^?&]+)/)?.[1] ||
-    url.match(/youtube\.com\/(?:embed|shorts)\/([^?&]+)/)?.[1];
+// Fetch selected videos and their display order for the homepage carousel.
+const featuredVideosQuery = `*[_type == "video" && featuredOnHomepage == true]
+  | order(displayOrder asc) {
+    _id,
+    title,
+    youtubeUrl,
+    description,
+    displayOrder
+  }`;
 
-  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-}
 
 export default async function Home() {
-  const [homepage, featuredVideo] = await Promise.all([
+// Fetch homepage content and selected videos in parallel.
+const [homepage, featuredVideos] = await Promise.all([
   client.fetch(homepageQuery),
-  client.fetch(featuredVideoQuery),
+  client.fetch(featuredVideosQuery),
 ]);
+  // Convert selected videos into the format expected by the carousel.
+  const videoSlides: CarouselSlide[] = featuredVideos.map(
+    (video: {
+      _id: string;
+      title: string;
+      youtubeUrl: string;
+      description?: string | null;
+      displayOrder: number;
+    }) => {
+      let embedUrl: string | null = null;
+
+      // Extract the YouTube video ID safely from the stored URL.
+      try {
+        const parsedUrl = new URL(video.youtubeUrl);
+              // Support standard YouTube, shortened, embed, and Shorts URLs.
+        const videoId =
+          parsedUrl.searchParams.get("v") ||
+          (parsedUrl.hostname === "youtu.be"
+            ? parsedUrl.pathname.slice(1).split("/")[0]
+            : parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]);
+
+        embedUrl = videoId
+          ? `https://www.youtube.com/embed/${videoId}`
+          : null;
+      } catch {
+        // Invalid URLs remain visible as a slide without an embedded player.
+      }
+
+      return {
+        _id: video._id,
+        displayOrder: video.displayOrder,
+        type: "video",
+        title: video.title,
+        description: video.description,
+        embedUrl,
+      };
+    }
+  );
+
+  // Add the publication only when it has a title and an external URL.
+  const publicationSlide: CarouselSlide[] =
+    homepage?.featuredPostTitle && homepage?.featuredPostUrl
+      ? [
+          {
+            _id: "featured-publication",
+            type: "publication",
+            title: homepage.featuredPostTitle,
+            description: homepage.featuredPostDescription,
+            imageUrl: homepage.featuredPostImage
+              ? urlFor(homepage.featuredPostImage)
+                  .width(1200)
+                  .fit("max")
+                  .auto("format")
+                  .url()
+              : null,
+            imageAlt: homepage.featuredPostImageAlt,
+            href: homepage.featuredPostUrl,
+          },
+        ]
+      : [];
+
+    // Sort the first two videos, place the publication third, and Interstellar fourth.
+  const firstTwoVideoSlides = videoSlides
+    .filter((slide) => slide.displayOrder === 1 || slide.displayOrder === 2)
+    .sort(
+      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+    );
+
+  // Keep the video with display order 4 as the final carousel slide.
+  const interstellarVideoSlides = videoSlides.filter(
+    (slide) => slide.displayOrder === 4
+  );
+
+  // Build the homepage carousel in the requested four-slide order.
+  const carouselSlides = [
+    ...firstTwoVideoSlides,
+    ...publicationSlide,
+    ...interstellarVideoSlides,
+  ];
+
+
   return (
     <main className="flex-1">
       {/* Hero section */}
@@ -158,26 +246,10 @@ export default async function Home() {
             Explore videos ↗
           </Link>
         </div>
-
-        <div className="mt-10 aspect-video bg-[var(--surface)]">
-  {featuredVideo && getYouTubeEmbedUrl(featuredVideo.youtubeUrl) ? (
-    <iframe
-      src={getYouTubeEmbedUrl(featuredVideo.youtubeUrl)!}
-      title={featuredVideo.title}
-      className="h-full w-full"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerPolicy="strict-origin-when-cross-origin"
-      allowFullScreen
-      loading="lazy"
-    />
-  ) : (
-    <div className="flex h-full items-center justify-center">
-      <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-        Featured performance to be added
-      </p>
-    </div>
-  )}
-</div>
+        
+        {/* Displays the selected videos and featured publication in one carousel. */}
+        <HomepageCarousel slides={carouselSlides} />
+  
       </section>
     </main>
   );

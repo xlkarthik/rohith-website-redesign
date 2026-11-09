@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 
+// Show only the original four videos on the Videos page.
 const videosQuery = `*[_type == "video" && featuredOnHomepage != true]
   | order(displayOrder asc)[0...4] {
     _id,
