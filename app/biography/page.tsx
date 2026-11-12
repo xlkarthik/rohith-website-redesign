@@ -1,6 +1,31 @@
-import Link from "next/link";
 
-export default function Biography() {
+import Link from "next/link";
+import { client } from "@/sanity/lib/client";
+
+// Fetch the published Biography document from Sanity.
+const biographyQuery = `*[_type == "biography"][0] {
+  introduction,
+  fullBiography
+}`;
+
+// Defines the fields returned by the Sanity query.
+type BiographyData = {
+  introduction?: string;
+  fullBiography?: string;
+};
+
+export default async function Biography() {
+  // Retrieves the biography content from Sanity.
+  const biography = await client.fetch<BiographyData | null>(
+    biographyQuery
+  );
+
+  // Splits the full biography into individual paragraphs.
+  const paragraphs = biography?.fullBiography
+    ?.split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean) ?? [];
+
   return (
     <main className="flex-1">
       {/* Page introduction */}
@@ -21,9 +46,10 @@ export default function Biography() {
         </p>
       </section>
 
-      {/* Artist biography */}
+      {/* Artist biography and introduction */}
       <section className="border-t border-[var(--border)]">
         <div className="mx-auto grid max-w-[var(--page-width)] gap-16 px-[var(--page-gutter)] py-24 md:grid-cols-2 md:items-start">
+          {/* Photograph placeholder until the image is finalized. */}
           <div className="flex aspect-[4/5] items-center justify-center bg-[var(--surface)]">
             <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
               Artist photograph to be supplied
@@ -39,20 +65,16 @@ export default function Biography() {
               Rohith Varadarajan
             </h2>
 
-            <p className="mt-8 leading-8 text-[var(--muted)]">
-              A closer look at Rohith's musical background, influences
-              and artistic identity.
-            </p>
-
-            <p className="mt-6 leading-8 text-[var(--muted)]">
-              His complete biography and personal story will be
-              featured here once the details are provided.
-            </p>
+            {biography?.introduction && (
+              <p className="mt-8 leading-8 text-[var(--muted)]">
+                {biography.introduction}
+              </p>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Musical journey */}
+      {/* Full biography from Sanity */}
       <section className="border-t border-[var(--border)]">
         <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-24">
           <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
@@ -63,10 +85,11 @@ export default function Biography() {
             A life shaped by music.
           </h2>
 
-          <p className="mt-8 max-w-2xl leading-8 text-[var(--muted)]">
-            The milestones, experiences and inspirations that have
-            shaped Rohith's journey as a musician will be presented here.
-          </p>
+          <div className="mt-8 max-w-3xl space-y-6 leading-8 text-[var(--muted)]">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
         </div>
       </section>
 
