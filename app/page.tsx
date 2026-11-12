@@ -177,55 +177,7 @@ const [homepage, featuredVideos] = await Promise.all([
 </div>
       </section>
 
-            {/* Trophy photograph from Sanity */}
-      {homepage?.imageBelowHero && (
-        <section className="border-t border-[var(--border)]">
-                 <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-16">
-            <div className="mx-auto w-full max-w-[320px]">
-              <Image
-                src={urlFor(homepage.imageBelowHero)
-                  .width(400)
-                  .fit("max")
-                  .auto("format")
-                  .url()}
-                alt={
-                  homepage.imageBelowHeroAlt?.trim() ||
-                  "Rohith Varadarajan holding his award"
-                }
-                width={1200}
-                height={1600}
-                sizes="320px"
-                className="block h-auto w-full"
-              />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Introduction */}
-      <section className="border-t border-[var(--border)]">
-        <div className="mx-auto grid max-w-[var(--page-width)] gap-8 px-[var(--page-gutter)] py-20 md:grid-cols-[1fr_2fr]">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            The artist
-          </p>
-
-          <div>
-            <h2 className="max-w-2xl text-4xl leading-tight md:text-5xl">
-              A journey told through music.
-            </h2>
-            <p className="mt-6 max-w-xl leading-8 text-[var(--muted)]">
-              More about Rohith, his musical background and artistic journey
-              will be shared here.
-            </p>
-            <Link
-              href="/biography"
-              className="mt-8 inline-block border-b border-[var(--foreground)] pb-2 text-sm"
-            >
-              Read biography ↗
-            </Link>
-          </div>
-        </div>
-      </section>
+  
 
       {/* Featured videos */}
       <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-20">

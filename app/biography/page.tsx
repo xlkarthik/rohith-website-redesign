@@ -1,17 +1,28 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
+import { urlFor } from "@/sanity/lib/image";
 
-// Fetch the published Biography document from Sanity.
+// Fetch the published Biography document, including its artist photograph.
 const biographyQuery = `*[_type == "biography"][0] {
   introduction,
-  fullBiography
+  fullBiography,
+  artistImage,
+  artistImageAlt
 }`;
 
 // Defines the fields returned by the Sanity query.
 type BiographyData = {
   introduction?: string;
   fullBiography?: string;
+  artistImage?: {
+    asset?: {
+      _ref?: string;
+      _type?: string;
+    };
+  };
+  artistImageAlt?: string;
 };
 
 export default async function Biography() {
@@ -25,6 +36,15 @@ export default async function Biography() {
     ?.split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean) ?? [];
+
+  // Generates an optimized URL when a photograph is available.
+  const artistImageUrl = biography?.artistImage
+    ? urlFor(biography.artistImage)
+        .width(1000)
+        .fit("max")
+        .auto("format")
+        .url()
+    : null;
 
   return (
     <main className="flex-1">
@@ -40,39 +60,32 @@ export default async function Biography() {
           the music.
         </h1>
 
-        <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          Discover the person, passion and journey behind the music of
-          Rohith Varadarajan.
-        </p>
+        {biography?.introduction && (
+          <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">
+            {biography.introduction}
+          </p>
+        )}
       </section>
 
-      {/* Artist biography and introduction */}
-      <section className="border-t border-[var(--border)]">
-        <div className="mx-auto grid max-w-[var(--page-width)] gap-16 px-[var(--page-gutter)] py-24 md:grid-cols-2 md:items-start">
-          {/* Photograph placeholder until the image is finalized. */}
-          <div className="flex aspect-[4/5] items-center justify-center bg-[var(--surface)]">
-            <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Artist photograph to be supplied
-            </p>
+      {/* Artist photograph */}
+      {artistImageUrl && (
+        <section className="border-t border-[var(--border)]">
+          <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-16">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden bg-[var(--surface)]">
+              <Image
+                src={artistImageUrl}
+                alt={
+                  biography?.artistImageAlt ||
+                  "Rohith Varadarajan, pianist and composer"
+                }
+                fill
+                sizes="(max-width: 768px) 100vw, 520px"
+                className="object-contain"
+              />
+            </div>
           </div>
-
-          <div>
-            <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-              Biography
-            </p>
-
-            <h2 className="text-4xl leading-tight md:text-5xl">
-              Rohith Varadarajan
-            </h2>
-
-            {biography?.introduction && (
-              <p className="mt-8 leading-8 text-[var(--muted)]">
-                {biography.introduction}
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Full biography from Sanity */}
       <section className="border-t border-[var(--border)]">
