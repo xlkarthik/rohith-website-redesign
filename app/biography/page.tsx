@@ -6,7 +6,6 @@ import { urlFor } from "@/sanity/lib/image";
 
 // Fetch the published Biography document from Sanity.
 const biographyQuery = `*[_type == "biography"][0] {
-  introduction,
   fullBiography,
   artistImage,
   artistImageAlt
@@ -14,7 +13,6 @@ const biographyQuery = `*[_type == "biography"][0] {
 
 // Defines the fields returned by the Sanity query.
 type BiographyData = {
-  introduction?: string;
   fullBiography?: string;
   artistImage?: {
     asset?: {
@@ -49,25 +47,6 @@ export default async function Biography() {
 
   return (
     <main className="flex-1">
-      {/* Page introduction */}
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
-        <p className="mb-6 text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
-          The artist
-        </p>
-
-        <h1 className="max-w-4xl text-6xl leading-[0.95] tracking-tight md:text-8xl">
-          The story behind
-          <br />
-          the music
-        </h1>
-
-        {biography?.introduction && (
-          <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-            {biography.introduction}
-          </p>
-        )}
-      </section>
-
       {/* Biography text on the left and artist photograph on the right */}
       <section className="border-t border-[var(--border)]">
         <div className="mx-auto grid max-w-[var(--page-width)] grid-cols-1 items-start gap-14 px-[var(--page-gutter)] py-28 md:grid-cols-[1.1fr_0.9fr] md:gap-20">

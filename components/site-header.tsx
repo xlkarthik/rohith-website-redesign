@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import PianoIcon from "@/components/piano-icon";
 
 const navigation = [
@@ -12,19 +11,15 @@ const navigation = [
 ];
 
 export default function SiteHeader() {
-    const pathname = usePathname();
-    const isHomePage = pathname === "/";
-
     return (
         <header className="w-full border-b border-[var(--border)]">
             <div className="mx-auto flex max-w-[var(--page-width)] items-center justify-between px-[var(--page-gutter)] py-7">
                 <Link
                     href="/"
                     className="font-serif text-2xl font-medium tracking-tight"
-                    style={!isHomePage ? { color: "var(--accent)" } : undefined}
                     aria-label="Rohith Varadarajan home"
                 >
-                    {isHomePage ? <PianoIcon /> : "Rohith Varadarajan"}
+                    <PianoIcon />
                 </Link>
 
                 <nav aria-label="Main navigation">
