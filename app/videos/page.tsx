@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/arrow-icon";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 
@@ -30,7 +31,7 @@ export default async function Videos() {
   return (
     <main className="flex-1">
       {/* Page introduction */}
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-24">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
         <p className="mb-6 text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
           Watch & listen
         </p>
@@ -38,7 +39,7 @@ export default async function Videos() {
         <h1 className="max-w-4xl text-6xl leading-[0.95] tracking-tight md:text-8xl">
           Music in
           <br />
-          motion.
+          motion
         </h1>
 
         <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">
@@ -51,16 +52,16 @@ export default async function Videos() {
 
       {/* Video gallery */}
       <section className="border-t border-[var(--border)]">
-        <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-24">
+        <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
           <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
             Video collection
           </p>
 
           <h2 className="text-4xl md:text-5xl">
-            More performances.
+            More performances
           </h2>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-2">
+          <div className="mt-16 grid gap-14 md:grid-cols-2">
   {videos.map((video) => {
     const embedUrl = getYouTubeEmbedUrl(video.youtubeUrl);
 
@@ -70,7 +71,7 @@ export default async function Videos() {
           {embedUrl ? (
             <iframe
               src={embedUrl}
-              title={video.title}
+              title={video.title.replace(/\.$/, "")}
               className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -86,12 +87,12 @@ export default async function Videos() {
           )}
         </div>
 
-        <h3 className="mt-5 text-2xl">
-          {video.title}
+        <h3 className="mt-6 text-2xl md:text-3xl">
+          {video.title.replace(/\.$/, "")}
         </h3>
 
         {video.description && (
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <p className="mt-3 text-base leading-8 text-[var(--muted)]">
             {video.description}
           </p>
         )}
@@ -113,7 +114,7 @@ export default async function Videos() {
             href="/biography"
             className="border-b border-[var(--foreground)] pb-2 text-sm transition-colors hover:text-[var(--accent)]"
           >
-            Read biography ↗
+            Read biography <ArrowIcon />
           </Link>
         </div>
       </section>

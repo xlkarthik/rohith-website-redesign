@@ -1,3 +1,4 @@
+import ArrowIcon from "@/components/arrow-icon";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -122,7 +123,7 @@ const [homepage, featuredVideos] = await Promise.all([
   return (
     <main className="flex-1">
       {/* Hero section */}
-      <section className="mx-auto grid min-h-[75vh] max-w-[var(--page-width)] items-center gap-12 px-[var(--page-gutter)] py-20 md:grid-cols-2 md:gap-16">
+      <section className="mx-auto grid min-h-[75vh] max-w-[var(--page-width)] items-center gap-14 px-[var(--page-gutter)] py-28 md:grid-cols-2 md:gap-20">
         <div className="flex flex-col items-start">
           <p className="mb-6 text-xs font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
             Musician · Performer
@@ -131,7 +132,7 @@ const [homepage, featuredVideos] = await Promise.all([
           <h1 className="max-w-xl text-6xl leading-[0.95] tracking-tight md:text-7xl lg:text-8xl">
             Rohith
             <br />
-            Varadarajan<span className="text-[var(--accent)]">.</span>
+            Varadarajan
           </h1>
 
           <div className="my-8 h-px w-16 bg-[var(--accent)]" />
@@ -146,14 +147,14 @@ const [homepage, featuredVideos] = await Promise.all([
               href="/biography"
               className="border-b border-[var(--foreground)] pb-2 text-sm transition-colors hover:text-[var(--accent)]"
             >
-              Discover my story ↗
+              Discover my story <ArrowIcon />
             </Link>
 
             <Link
               href="/videos"
               className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
             >
-              Watch performances ↗
+              Watch performances <ArrowIcon />
             </Link>
           </div>
         </div>
@@ -180,7 +181,7 @@ const [homepage, featuredVideos] = await Promise.all([
   
 
       {/* Featured videos */}
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-20">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
@@ -195,7 +196,7 @@ const [homepage, featuredVideos] = await Promise.all([
             href="/videos"
             className="border-b border-[var(--foreground)] pb-2 text-sm"
           >
-            Explore videos ↗
+            Explore videos <ArrowIcon />
           </Link>
         </div>
         

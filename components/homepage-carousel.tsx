@@ -1,7 +1,11 @@
 "use client";
 
+import ArrowIcon from "@/components/arrow-icon";
+import YouTubePlayer from "@/components/youtube-player";
+
+
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Defines the content required to display each carousel slide.
 export type CarouselSlide = {
@@ -25,6 +29,18 @@ export default function HomepageCarousel({
 }: HomepageCarouselProps) {
   // Tracks which slide is currently visible.
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Automatically advances the carousel every three seconds.
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, 3000);
+
+    return () => window.clearInterval(intervalId);
+  }, [slides.length, isPaused]);
 
   // Stop rendering the carousel if Sanity has no selected content.
   if (slides.length === 0) {
@@ -51,14 +67,9 @@ export default function HomepageCarousel({
       <div className="overflow-hidden bg-[var(--surface)]">
         {currentSlide.type === "video" && currentSlide.embedUrl ? (
           <div className="aspect-video">
-            <iframe
-              src={currentSlide.embedUrl}
-              title={currentSlide.title}
-              className="h-full w-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-              loading="lazy"
+            <YouTubePlayer
+              embedUrl={currentSlide.embedUrl}
+              onPlaybackStart={() => setIsPaused(true)}
             />
           </div>
         ) : currentSlide.type === "publication" && currentSlide.imageUrl ? (
@@ -67,7 +78,7 @@ export default function HomepageCarousel({
             target="_blank"
             rel="noopener noreferrer"
             className="group block"
-            aria-label={`Read ${currentSlide.title}`}
+            aria-label={`Read ${currentSlide.title.replace(/\.$/, "")}`}
           >
             {/* The publication image links directly to its external page. */}
             <div className="relative aspect-video">
@@ -96,7 +107,7 @@ export default function HomepageCarousel({
         </p>
 
         <h3 className="mt-3 text-2xl md:text-3xl">
-          {currentSlide.title}
+          {currentSlide.title.replace(/\.$/, "")}
         </h3>
 
         {currentSlide.description && (
@@ -113,7 +124,7 @@ export default function HomepageCarousel({
             rel="noopener noreferrer"
             className="mt-5 inline-block border-b border-[var(--foreground)] pb-2 text-sm hover:text-[var(--accent)]"
           >
-            Read publication ↗
+            Read publication <ArrowIcon />
           </a>
         )}
       </div>
@@ -128,7 +139,7 @@ export default function HomepageCarousel({
               aria-label="Previous slide"
               className="border border-[var(--border)] px-4 py-2 text-lg transition-colors hover:border-[var(--accent)]"
             >
-              ←
+              <ArrowIcon direction="left" />
             </button>
 
             <button
@@ -137,7 +148,7 @@ export default function HomepageCarousel({
               aria-label="Next slide"
               className="border border-[var(--border)] px-4 py-2 text-lg transition-colors hover:border-[var(--accent)]"
             >
-              →
+              <ArrowIcon direction="right" />
             </button>
           </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PianoIcon from "@/components/piano-icon";
 
 const navigation = [
     { label: "Home", href: "/" },
@@ -10,21 +11,22 @@ const navigation = [
 export default function SiteHeader() {
     return (
         <header className="w-full border-b border-[var(--border)]">
-            <div className="mx-auto flex max-w-[var(--page-width)] items-center justify-between px-[var(--page-gutter)] py-6">
+            <div className="mx-auto flex max-w-[var(--page-width)] items-center justify-between px-[var(--page-gutter)] py-7">
                 <Link
                     href="/"
                     className="font-serif text-2xl font-medium tracking-tight"
+                    aria-label="Rohith Varadarajan home"
                 >
-                    Rohith Varadarajan
+                    <PianoIcon />
                 </Link>
 
                 <nav aria-label="Main navigation">
-                    <ul className="flex items-center gap-8">
+                    <ul className="flex items-center gap-10 md:gap-12">
                         {navigation.map((item) => (
                             <li key={item.href}>
                                 <Link
                                     href={item.href}
-                                    className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+                                    className="text-base text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
                                 >
                                     {item.label}
                                 </Link>
