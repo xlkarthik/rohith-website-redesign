@@ -2,9 +2,7 @@
 
 import ArrowIcon from "@/components/arrow-icon";
 
-
 export default function ContactForm() {
-  // Opens the visitor's email app with the form details filled in.
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -23,20 +21,23 @@ export default function ContactForm() {
     ].join("\n");
 
     const mailtoUrl =
-      `mailto:Rohith.thepianist@gmail.com` +
+      `mailto:rohith.thepianist@gmail.com` +
       `?subject=${encodeURIComponent(subject)}` +
       `&body=${encodeURIComponent(body)}`;
 
     window.location.href = mailtoUrl;
   }
 
+  const inputClass =
+    "w-full border border-[var(--border)] bg-transparent px-4 py-3.5 text-base outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]";
+
+  const labelClass = "mb-2.5 block text-sm";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-10">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="space-y-7">
+      <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="mb-3 block text-sm">
-            Name
-          </label>
+          <label htmlFor="name" className={labelClass}>Name</label>
           <input
             id="name"
             name="name"
@@ -44,14 +45,12 @@ export default function ContactForm() {
             autoComplete="name"
             required
             placeholder="Your name"
-            className="w-full border-b border-[var(--border)] bg-transparent py-4 text-base outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-3 block text-sm">
-            Email
-          </label>
+          <label htmlFor="email" className={labelClass}>Email</label>
           <input
             id="email"
             name="email"
@@ -59,42 +58,38 @@ export default function ContactForm() {
             autoComplete="email"
             required
             placeholder="Your email address"
-            className="w-full border-b border-[var(--border)] bg-transparent py-4 text-base outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+            className={inputClass}
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="subject" className="mb-3 block text-sm">
-          Subject
-        </label>
+        <label htmlFor="subject" className={labelClass}>Subject</label>
         <input
           id="subject"
           name="subject"
           type="text"
           required
           placeholder="What would you like to discuss?"
-          className="w-full border-b border-[var(--border)] bg-transparent py-4 text-base outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+          className={inputClass}
         />
       </div>
 
       <div>
-        <label htmlFor="message" className="mb-3 block text-sm">
-          Message
-        </label>
+        <label htmlFor="message" className={labelClass}>Message</label>
         <textarea
           id="message"
           name="message"
           rows={6}
           required
           placeholder="Write your message here..."
-          className="w-full resize-y border-b border-[var(--border)] bg-transparent py-4 text-base leading-7 outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+          className={`${inputClass} resize-y leading-7`}
         />
       </div>
 
       <button
         type="submit"
-        className="border border-[var(--accent)] px-10 py-4 text-sm uppercase tracking-[0.15em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-black"
+        className="inline-flex items-center gap-3 border border-[var(--accent)] px-8 py-4 text-sm uppercase tracking-[0.15em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-black"
       >
         Send enquiry <ArrowIcon />
       </button>

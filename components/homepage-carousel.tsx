@@ -37,7 +37,7 @@ export default function HomepageCarousel({
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, 3000);
+    }, 6000);
 
     return () => window.clearInterval(intervalId);
   }, [slides.length, isPaused]);

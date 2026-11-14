@@ -6,6 +6,7 @@ import PianoIcon from "@/components/piano-icon";
 const navigation = [
     { label: "Home", href: "/" },
     { label: "Biography", href: "/biography" },
+    { label: "Gallery", href: "/gallery" },
     { label: "Videos", href: "/videos" },
     { label: "Contact", href: "/contact" },
 ];
