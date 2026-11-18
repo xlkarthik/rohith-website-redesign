@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import PianoIcon from "@/components/piano-icon";
+import TrebleClefIcon from "@/components/treble-clef-icon";
 
 const navigation = [
     { label: "Home", href: "/" },
@@ -20,7 +20,7 @@ export default function SiteHeader() {
                     className="font-serif text-2xl font-medium tracking-tight"
                     aria-label="Rohith Varadarajan home"
                 >
-                    <PianoIcon />
+                    <TrebleClefIcon />
                 </Link>
 
                 <nav aria-label="Main navigation">

@@ -11,7 +11,7 @@ export default function Contact() {
         </p>
 
         <h1 className="max-w-4xl text-6xl leading-[0.98] tracking-tight md:text-8xl">
-          Let's start
+          Let&apos;s start
           <br />
           a conversation
         </h1>
@@ -111,7 +111,7 @@ export default function Contact() {
       <section className="border-t border-[var(--border)]">
         <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-14">
           <p className="text-base text-[var(--muted)]">
-            Discover more of Rohith's work
+            Discover more of Rohith&apos;s work
           </p>
 
           <Link

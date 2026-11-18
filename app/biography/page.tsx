@@ -89,7 +89,7 @@ export default async function Biography() {
       <section className="border-t border-[var(--border)]">
         <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-12">
           <p className="text-sm text-[var(--muted)]">
-            Explore more of Rohith's work
+            Explore more of Rohith&apos;s work
           </p>
 
           <Link
