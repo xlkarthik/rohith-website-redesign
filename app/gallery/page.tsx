@@ -53,7 +53,7 @@ export default async function Gallery() {
           </h2>
 
           {images.length > 0 ? (
-            <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-16 grid grid-cols-1 gap-10 sm:grid-cols-2">
               {images.map((item) => (
                 <figure key={item._id}>
                   <div className="relative aspect-[4/5] overflow-hidden bg-[var(--surface)]">
@@ -61,7 +61,7 @@ export default async function Gallery() {
                       src={urlFor(item.image).width(900).fit("max").auto("format").url()}
                       alt={item.caption || "Rohith Varadarajan"}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
                       className="object-cover"
                     />
                   </div>
