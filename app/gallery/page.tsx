@@ -42,7 +42,7 @@ export default async function Gallery() {
         </p>
       </section>
 
-      <section className="border-t border-[var(--border)]">
+      <section>
         <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
           <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
             Photo collection
@@ -62,7 +62,7 @@ export default async function Gallery() {
                       alt={item.caption || "Rohith Varadarajan"}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </div>
 
@@ -75,7 +75,7 @@ export default async function Gallery() {
               ))}
             </div>
           ) : (
-            <div className="mt-16 border-t border-[var(--border)] py-12">
+            <div className="mt-16 py-12">
               <p className="text-sm text-[var(--muted)]">
                 Photographs will be added here.
               </p>
@@ -84,7 +84,7 @@ export default async function Gallery() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border)]">
+      <section>
         <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-12">
           <p className="text-sm text-[var(--muted)]">
             Discover Rohith’s performances.
@@ -92,7 +92,7 @@ export default async function Gallery() {
 
           <Link
             href="/videos"
-            className="border-b border-[var(--foreground)] pb-2 text-sm transition-colors hover:text-[var(--accent)]"
+            className="pb-2 text-sm transition-colors hover:text-[var(--accent)]"
           >
             Watch videos <ArrowIcon />
           </Link>

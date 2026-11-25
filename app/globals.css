@@ -92,3 +92,14 @@ img {
     animation-iteration-count: 1 !important;
   }
 }
+/* Hide visible borders and divider lines throughout the website. */
+*,
+*::before,
+*::after {
+  border-color: transparent !important;
+}
+
+hr,
+.h-px {
+  opacity: 0 !important;
+}

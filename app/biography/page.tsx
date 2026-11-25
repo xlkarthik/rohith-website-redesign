@@ -48,8 +48,8 @@ export default async function Biography() {
   return (
     <main className="flex-1">
       {/* Biography text on the left and artist photograph on the right */}
-      <section className="border-t border-[var(--border)]">
-        <div className="mx-auto grid max-w-[var(--page-width)] grid-cols-1 items-start gap-14 px-[var(--page-gutter)] py-28 md:grid-cols-[1.1fr_0.9fr] md:gap-20">
+      <section>
+        <div className="mx-auto grid max-w-[var(--page-width)] grid-cols-1 items-stretch gap-14 px-[var(--page-gutter)] py-28 md:grid-cols-[1.1fr_0.9fr] md:gap-20">
           {/* Full biography content */}
           <div>
             <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
@@ -69,7 +69,7 @@ export default async function Biography() {
 
           {/* Artist photograph */}
           {artistImageUrl && (
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden bg-[var(--surface)] md:sticky md:top-24">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface)] md:mt-9 md:aspect-auto">
               <Image
                 src={artistImageUrl}
                 alt={
@@ -78,7 +78,7 @@ export default async function Biography() {
                 }
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
-                className="object-contain"
+                className="object-cover"
               />
             </div>
           )}
@@ -86,7 +86,7 @@ export default async function Biography() {
       </section>
 
       {/* Navigation */}
-      <section className="border-t border-[var(--border)]">
+      <section>
         <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-12">
           <p className="text-sm text-[var(--muted)]">
             Explore more of Rohith&apos;s work
@@ -94,7 +94,7 @@ export default async function Biography() {
 
           <Link
             href="/videos"
-            className="border-b border-[var(--foreground)] pb-2 text-sm transition-colors hover:text-[var(--accent)]"
+            className="pb-2 text-sm transition-colors hover:text-[var(--accent)]"
           >
             Watch performances <ArrowIcon />
           </Link>

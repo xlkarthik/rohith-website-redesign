@@ -123,8 +123,8 @@ const [homepage, featuredVideos] = await Promise.all([
   return (
     <main className="flex-1">
       {/* Hero section */}
-      <section className="mx-auto grid min-h-[75vh] max-w-[var(--page-width)] items-center gap-14 px-[var(--page-gutter)] py-28 md:grid-cols-2 md:gap-20">
-        <div className="flex flex-col items-start">
+      <section className="mx-auto grid max-w-[var(--page-width)] items-stretch gap-14 px-[var(--page-gutter)] pt-16 pb-12 md:grid-cols-[1.1fr_0.9fr] md:gap-20 md:pt-20 md:pb-16">
+        <div className="flex flex-col items-start md:order-2">
           <p className="mb-6 text-xs font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
             Musician · Performer
           </p>
@@ -135,9 +135,9 @@ const [homepage, featuredVideos] = await Promise.all([
             Varadarajan
           </h1>
 
-          <div className="my-8 h-px w-16 bg-[var(--accent)]" />
 
-          <p className="max-w-md text-base leading-8 text-[var(--muted)]">
+
+          <p className="mt-16 max-w-md text-base leading-8 text-[var(--muted)]">
             Welcome to the official website of Rohith Varadarajan.
             Discover his music, performances and journey as an artist.
           </p>
@@ -145,7 +145,7 @@ const [homepage, featuredVideos] = await Promise.all([
           <div className="mt-10 flex flex-wrap items-center gap-8">
             <Link
               href="/biography"
-              className="border-b border-[var(--foreground)] pb-2 text-sm transition-colors hover:text-[var(--accent)]"
+              className="pb-2 text-sm transition-colors hover:text-[var(--accent)]"
             >
               Discover my story <ArrowIcon />
             </Link>
@@ -160,18 +160,18 @@ const [homepage, featuredVideos] = await Promise.all([
         </div>
 
         {/* Artist photograph from Sanity */}
-<div className="relative aspect-[4/3] w-full overflow-hidden">
+<div className="relative aspect-[4/3] w-full overflow-hidden md:aspect-auto md:order-1">
   {homepage?.heroImage && (
     <Image
       src={urlFor(homepage.heroImage)
-  .width(500)
+  .width(1200)
   .fit("max")
   .auto("format")
   .url()}
       alt={homepage.heroImageAlt || "Rohith Varadarajan performing on a grand piano"}
       fill
       sizes="(max-width: 768px) 100vw, 50vw"
-      className="object-contain"
+      className="object-contain md:object-left"
       fetchPriority="high"
     />
   )}
@@ -181,7 +181,7 @@ const [homepage, featuredVideos] = await Promise.all([
   
 
       {/* Featured videos */}
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-12 pb-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
@@ -194,7 +194,7 @@ const [homepage, featuredVideos] = await Promise.all([
 
           <Link
             href="/videos"
-            className="border-b border-[var(--foreground)] pb-2 text-sm"
+            className="pb-2 text-sm"
           >
             Explore videos <ArrowIcon />
           </Link>
