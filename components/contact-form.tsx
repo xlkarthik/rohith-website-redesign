@@ -35,7 +35,7 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-7">
-      <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-7">
         <div>
           <label htmlFor="name" className={labelClass}>Name</label>
           <input

@@ -103,3 +103,21 @@ hr,
 .h-px {
   opacity: 0 !important;
 }
+
+/* Preserve useful form field borders and visible keyboard focus. */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  border-color: var(--border) !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent) !important;
+}
+
+/* Preserve the gold outline around the form submit button. */
+button[type="submit"] {
+  border-color: var(--accent) !important;
+}

@@ -5,7 +5,7 @@ import ContactForm from "@/components/contact-form";
 export default function Contact() {
   return (
     <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-28 pb-10 md:pt-32 md:pb-12">
         <p className="mb-8 text-sm uppercase tracking-[0.25em] text-[var(--muted)]">
           Get in touch
         </p>
@@ -22,27 +22,23 @@ export default function Contact() {
         </p>
       </section>
 
-      <section className="border-t border-[var(--border)]">
-        <div className="mx-auto grid max-w-[var(--page-width)] grid-cols-1 gap-14 px-[var(--page-gutter)] py-20 md:py-28 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)] lg:gap-20">
+      <section>
+        <div className="mx-auto grid max-w-[var(--page-width)] grid-cols-1 gap-14 px-[var(--page-gutter)] pt-12 pb-20 md:pt-16 md:pb-28 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)] lg:gap-20">
           <div>
-            <h2 className="mb-10 text-2xl tracking-tight md:text-3xl">
-              Send a message
-            </h2>
-
             <ContactForm />
 
             <p className="mt-10 text-base leading-8 text-[var(--muted)]">
               Or Contact via Email :{" "}
               <a
                 href="mailto:rohith.thepianist@gmail.com"
-                className="border-b border-[var(--border)] pb-1 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="pb-1 transition-colors hover:text-[var(--accent)]"
               >
                 rohith.thepianist@gmail.com
               </a>
             </p>
           </div>
 
-          <aside className="h-fit border border-[var(--border)] p-8 md:p-10">
+          <aside className="h-fit p-8 pt-0 md:p-10 md:pt-0">
             <p className="mb-4 text-sm uppercase tracking-[0.2em] text-[var(--muted)]">
               Stay connected
             </p>
@@ -60,7 +56,7 @@ export default function Contact() {
                 href="https://www.instagram.com/rohithvaradarajan/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-4 border-b border-[var(--border)] pb-6 transition-colors hover:border-[var(--accent)]"
+                className="group flex items-center gap-4 pb-6 transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -75,16 +71,13 @@ export default function Contact() {
                   <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
                 </svg>
                 <span className="flex-1 text-base">Instagram</span>
-                <span className="text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                  ↗
-                </span>
               </a>
 
               <a
                 href="https://www.youtube.com/@RohithVaradarajanOfficial"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-4 border-b border-[var(--border)] pb-6 transition-colors hover:border-[var(--accent)]"
+                className="group flex items-center gap-4 pb-6 transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -99,16 +92,13 @@ export default function Contact() {
                   <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none" />
                 </svg>
                 <span className="flex-1 text-base">YouTube</span>
-                <span className="text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                  ↗
-                </span>
               </a>
             </div>
           </aside>
         </div>
       </section>
 
-      <section className="border-t border-[var(--border)]">
+      <section>
         <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-14">
           <p className="text-base text-[var(--muted)]">
             Discover more of Rohith&apos;s work
@@ -116,7 +106,7 @@ export default function Contact() {
 
           <Link
             href="/videos"
-            className="border-b border-[var(--foreground)] pb-2 text-base transition-colors hover:text-[var(--accent)]"
+            className="pb-2 text-base transition-colors hover:text-[var(--accent)]"
           >
             Explore performances <ArrowIcon />
           </Link>

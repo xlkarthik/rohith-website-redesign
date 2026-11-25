@@ -5,7 +5,7 @@ export default function TrebleClefIcon() {
       preserveAspectRatio="none"
       role="img"
       aria-label="Treble clef"
-      className="h-12 w-[58px] text-[var(--accent)] md:h-14 md:w-[66px]"
+      className="h-14 w-[68px] text-[var(--accent)] md:h-16 md:w-[76px]"
       fill="currentColor"
     >
       <text
