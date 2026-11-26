@@ -32,9 +32,7 @@ export default async function Gallery() {
         </p>
 
         <h1 className="max-w-4xl text-6xl leading-[0.95] tracking-tight md:text-8xl">
-          A closer
-          <br />
-          look
+          A closer look
         </h1>
 
         <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">

@@ -123,7 +123,7 @@ const [homepage, featuredVideos] = await Promise.all([
   return (
     <main className="flex-1">
       {/* Hero section */}
-      <section className="mx-auto grid max-w-[var(--page-width)] items-stretch gap-14 px-[var(--page-gutter)] pt-16 pb-12 md:grid-cols-[1.1fr_0.9fr] md:gap-20 md:pt-20 md:pb-16">
+      <section className="mx-auto grid max-w-[var(--page-width)] items-stretch gap-6 px-[var(--page-gutter)] pt-16 pb-12 md:grid-cols-[1.1fr_0.9fr] md:gap-20 md:pt-20 md:pb-16">
         <div className="flex flex-col items-start md:order-2">
           <p className="mb-6 text-xs font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
             Musician · Performer
@@ -160,7 +160,7 @@ const [homepage, featuredVideos] = await Promise.all([
         </div>
 
         {/* Artist photograph from Sanity */}
-<div className="relative aspect-[2/3] w-full overflow-hidden md:order-1 md:h-[min(60vw,calc(100svh-100px))] md:w-[min(40vw,calc((100svh-100px)*2/3))] md:justify-self-start md:aspect-auto">
+<div className="relative aspect-[2/3] w-full overflow-hidden md:order-1 md:h-[min(60vw,calc(100svh-100px))] md:w-[min(40vw,calc((100svh-100px)*2/3))] md:justify-self-start md:aspect-auto md:translate-x-6">
   {homepage?.heroImage && (
     <Image
       src={urlFor(homepage.heroImage)
