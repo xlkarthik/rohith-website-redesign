@@ -142,17 +142,17 @@ const [homepage, featuredVideos] = await Promise.all([
             Discover his music, performances and journey as an artist.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-8">
+          <div className="mt-10 flex flex-nowrap items-center gap-8">
             <Link
               href="/biography"
-              className="pb-2 text-sm transition-colors hover:text-[var(--accent)]"
+              className="inline-flex shrink-0 items-center gap-2 text-sm transition-colors hover:text-[var(--accent)]"
             >
               Discover my story <ArrowIcon />
             </Link>
 
             <Link
               href="/videos"
-              className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+              className="inline-flex shrink-0 items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
             >
               Watch performances <ArrowIcon />
             </Link>
@@ -160,17 +160,17 @@ const [homepage, featuredVideos] = await Promise.all([
         </div>
 
         {/* Artist photograph from Sanity */}
-<div className="relative aspect-[4/3] w-full overflow-hidden md:aspect-auto md:order-1">
+<div className="relative aspect-[2/3] w-full overflow-hidden md:order-1 md:h-[min(60vw,calc(100svh-100px))] md:w-[min(40vw,calc((100svh-100px)*2/3))] md:justify-self-start md:aspect-auto">
   {homepage?.heroImage && (
     <Image
       src={urlFor(homepage.heroImage)
-  .width(1200)
+  .width(1600)
   .fit("max")
   .auto("format")
   .url()}
       alt={homepage.heroImageAlt || "Rohith Varadarajan performing on a grand piano"}
       fill
-      sizes="(max-width: 768px) 100vw, 50vw"
+      sizes="(max-width: 768px) 90vw, 40vw"
       className="object-contain md:object-left"
       fetchPriority="high"
     />
