@@ -128,13 +128,21 @@ musician-website/
 │   └── robots.ts                     # Robots metadata route
 │
 ├── components/                       # Shared and client-side UI
-│   ├── site-header.tsx               # Desktop navigation + mobile hamburger menu
-│   ├── site-footer.tsx               # Shared footer
-│   ├── treble-clef-icon.tsx          # Gold header mark
-│   ├── arrow-icon.tsx                # Reusable link arrow
-│   ├── contact-form.tsx              # Required contact fields + mailto submission
-│   ├── homepage-carousel.tsx         # Homepage video/publication carousel
-│   └── youtube-player.tsx            # YouTube video presentation
+│   ├── site-header.tsx               # Desktop navigation + fold-down mobile menu
+│   ├── site-footer.tsx               # Shared footer with the contact address
+│   ├── page-title.tsx                # Title band at the top of every inner page
+│   ├── keyboard-band.tsx             # Lazy-loads the 3D keyboard on the client
+│   ├── keyboard-canvas.tsx           # three.js 88-key keyboard in the home hero
+│   ├── depth.tsx                     # Pointer tracker that drives the CSS tilt effects
+│   ├── performance-reel.tsx          # Homepage featured-video list
+│   ├── video-stage.tsx               # Video frame: tilting still, then the YouTube player
+│   ├── video-showcase.tsx            # Videos page: stage, filters and full list
+│   ├── gallery-grid.tsx              # Justified photo rows + lightbox
+│   ├── formatted-description.tsx     # Video description text and credits
+│   └── contact-form.tsx              # Required contact fields + mailto submission
+│
+├── lib/
+│   └── youtube.ts                    # YouTube URL parsing and title clean-up
 │
 ├── sanity/                           # Website-side Sanity integration
 │   ├── env.ts                        # Required project/dataset/API version values
@@ -419,18 +427,16 @@ Never report a deployment as successful based only on `git push`; verify the Clo
 
 ## 10. Design and implementation notes
 
-- The site uses a dark visual theme with a black background, white foreground, muted grey text and gold accent (`#c69536`).
-- The primary typeface is Oswald, loaded in `app/layout.tsx` through `next/font/google`.
-- Shared width and gutter values are CSS variables in `app/globals.css` (`--page-width` and `--page-gutter`).
-- `SiteHeader` is a client component because the mobile menu uses React state.
-- The header keeps the desktop navigation at the `md` breakpoint and shows a hamburger menu below it.
-- The treble clef is an SVG text glyph styled with the gold accent. Current CSS sizing is 68 × 56 px by default and 76 × 64 px at the `md` breakpoint.
+- The palette comes from the piano: ebony (`#0a0a0b`), ivory (`#ece6d8`) and felt red (`#b5231c`). Sections alternate between the `tone-ebony` and `tone-ivory` classes in `app/globals.css`; each class sets `--bg`, `--fg`, `--muted`, `--rule` and `--accent`, and everything inside reads those through the Tailwind colours `bg`, `fg`, `muted`, `rule` and `accent`. Use those instead of hard-coded hex values so a block works on either tone.
+- Two typefaces are loaded in `app/layout.tsx` through `next/font/google`: League Gothic for names, titles and labels (`.display`, `.label`) and Newsreader for text.
+- Shared width and gutter values are CSS variables in `app/globals.css` (`--page-max` and `--gutter`), applied by the `.wrap` class.
+- The home hero ends on a three.js keyboard (`components/keyboard-canvas.tsx`). It is loaded only on the client, pauses when off screen or when the tab is hidden, plays the opening of Bach's Prelude in C by itself, and presses the key under the pointer. With `prefers-reduced-motion` it stays still until touched. If WebGL is unavailable the band collapses to a red rule.
+- `components/depth.tsx` writes the pointer position into the CSS variables `--px` and `--py`. The classes `.tilt-body`, `.tilt-pop`, `.tilt-shadow`, `.paper` and `.hero-photo` turn those into the tilt and parallax effects. They are switched off for touch screens and for reduced motion.
+- Buttons use `.key-btn` (a slab with a lip that shortens when pressed) and secondary links use `.arrow-link`.
+- `SiteHeader` is a client component because the mobile menu uses React state. Desktop navigation starts at the `md` breakpoint; below it a Menu button opens a full-height panel.
+- The homepage featured list advances by itself until the visitor picks a video or presses play. The timer is the CSS animation on the red line under the current title (`.reel-timer`).
 - The contact form uses HTML `required` fields for Name, Email, Subject and Message. Email also uses `type="email"` browser validation.
 - Contact form submission currently builds a `mailto:` URL for `rohith.thepianist@gmail.com`. It relies on the visitor having an email application configured; it is not a server-backed form submission.
-
-### Global divider and form-border handling
-
-`app/globals.css` suppresses decorative borders globally and hides `hr` and `.h-px` elements. Explicit exceptions restore borders on form fields, gold focus outlines, and the Contact submit button. Check any new interactive elements for appropriate visible boundaries.
 
 ---
 

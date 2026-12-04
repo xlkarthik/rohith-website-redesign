@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Depth from "@/components/depth";
 
 export type GalleryItem = {
   _id: string;
@@ -12,18 +13,14 @@ export type GalleryItem = {
   aspectRatio: number;
 };
 
-type GalleryGridProps = {
-  items: GalleryItem[];
-};
-
 type IndexedItem = {
   item: GalleryItem;
   index: number;
   ratio: number;
 };
 
-// Group photos into tight justified rows so outer edges always align flush
-// and every photo keeps its natural proportions with zero awkward gaps.
+// Pack photos into rows whose outer edges line up, keeping every photo's
+// own proportions.
 function buildJustifiedRows(items: GalleryItem[]): IndexedItem[][] {
   const indexed: IndexedItem[] = items.map((item, index) => ({
     item,
@@ -43,7 +40,7 @@ function buildJustifiedRows(items: GalleryItem[]): IndexedItem[][] {
     const remaining = indexed.length - 1 - i;
     const reachedTarget = currentRow.length >= 3 || rowRatioSum >= 2.15;
 
-    // Avoid leaving a single orphan photo on the last row when possible
+    // Don't strand a single photo on the last row if it can be avoided.
     if (reachedTarget && remaining !== 1) {
       rows.push(currentRow);
       currentRow = [];
@@ -51,36 +48,34 @@ function buildJustifiedRows(items: GalleryItem[]): IndexedItem[][] {
     }
   }
 
-  if (currentRow.length > 0) {
-    rows.push(currentRow);
-  }
+  if (currentRow.length > 0) rows.push(currentRow);
 
   return rows;
 }
 
-export default function GalleryGrid({ items }: GalleryGridProps) {
+export default function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
   const showPrev = useCallback(() => {
-    setLightboxIndex((curr) =>
-      curr === null ? null : (curr - 1 + items.length) % items.length
+    setLightboxIndex((current) =>
+      current === null ? null : (current - 1 + items.length) % items.length
     );
   }, [items.length]);
   const showNext = useCallback(() => {
-    setLightboxIndex((curr) =>
-      curr === null ? null : (curr + 1) % items.length
+    setLightboxIndex((current) =>
+      current === null ? null : (current + 1) % items.length
     );
   }, [items.length]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
 
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") showPrev();
-      if (e.key === "ArrowRight") showNext();
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") showPrev();
+      if (event.key === "ArrowRight") showNext();
     }
 
     document.body.style.overflow = "hidden";
@@ -91,13 +86,13 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
     };
   }, [lightboxIndex, closeLightbox, showPrev, showNext]);
 
-  function handleTouchStart(e: React.TouchEvent) {
-    touchStartX.current = e.touches[0]?.clientX ?? null;
+  function handleTouchStart(event: React.TouchEvent) {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
   }
 
-  function handleTouchEnd(e: React.TouchEvent) {
+  function handleTouchEnd(event: React.TouchEvent) {
     if (touchStartX.current === null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
     if (Math.abs(delta) < 42) return;
@@ -106,16 +101,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
   }
 
   if (items.length === 0) {
-    return (
-      <div>
-        <h1 className="font-serif text-4xl font-light text-[#f3f3f1] sm:text-5xl">
-          Gallery
-        </h1>
-        <p className="mt-10 text-sm text-[#8e8e8c]">
-          Photographs will be added here soon.
-        </p>
-      </div>
-    );
+    return <p className="text-muted">Photographs will be added here soon.</p>;
   }
 
   const rows = buildJustifiedRows(items);
@@ -123,58 +109,52 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-serif text-4xl font-light tracking-[-0.015em] text-[#f3f3f1] sm:text-5xl">
-          Gallery
-        </h1>
-        <p className="text-xs text-[#7a7a78]">Click any photo to view full size</p>
-      </div>
-
-      {/* Desktop & Tablet: Tight flush-aligned justified mosaic */}
-      <div className="mt-10 hidden space-y-3 md:block">
-        {rows.map((row, rowIdx) => {
+      {/* Tablet and up: justified rows of prints */}
+      <div className="hidden space-y-5 md:block">
+        {rows.map((row, rowIndex) => {
           const totalRatio = row.reduce((sum, entry) => sum + entry.ratio, 0);
 
           return (
-            <div key={`row-${rowIdx}`} className="flex gap-3">
+            <div key={rowIndex} className="flex gap-5">
               {row.map(({ item, index, ratio }) => (
-                <button
+                <Depth
                   key={item._id}
-                  type="button"
-                  onClick={() => setLightboxIndex(index)}
-                  aria-label={`View photograph: ${item.caption || `Photo ${index + 1}`}`}
+                  className="tilt"
                   style={{
                     flexGrow: ratio,
                     flexBasis: 0,
                     aspectRatio: `${ratio}`,
                   }}
-                  className="group relative overflow-hidden bg-[#111] text-left focus-visible:outline-1 focus-visible:outline-white/70"
                 >
-                  <Image
-                    src={item.thumbUrl}
-                    alt={item.caption || "Rohith Varadarajan"}
-                    fill
-                    sizes={`${Math.round((ratio / totalRatio) * 100)}vw`}
-                    className="object-cover object-top brightness-[0.95] transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:brightness-100"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(index)}
+                    aria-label={`View photograph: ${item.caption || `Photo ${index + 1}`}`}
+                    className="print tilt-body tilt-shadow group relative block h-full w-full overflow-hidden bg-raised text-left"
+                  >
+                    <Image
+                      src={item.thumbUrl}
+                      alt={item.caption || "Rohith Varadarajan"}
+                      fill
+                      sizes={`${Math.round((ratio / totalRatio) * 100)}vw`}
+                      className="object-cover object-top"
+                    />
 
-                  {/* Quiet hover caption scrim */}
-                  {item.caption && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-12 pb-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <p className="text-xs leading-relaxed text-[#f3f3f1]">
+                    {item.caption && (
+                      <span className="absolute inset-x-0 bottom-0 translate-y-full bg-ebony px-5 py-3.5 text-[0.98rem] leading-snug text-ivory transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
                         {item.caption}
-                      </p>
-                    </div>
-                  )}
-                </button>
+                      </span>
+                    )}
+                  </button>
+                </Depth>
               ))}
             </div>
           );
         })}
       </div>
 
-      {/* Mobile: Clean natural-ratio stack with subtle captions */}
-      <div className="mt-10 space-y-8 md:hidden">
+      {/* Phones: one photo per row, caption underneath */}
+      <div className="space-y-10 md:hidden">
         {items.map((item, index) => (
           <figure key={item._id}>
             <button
@@ -184,7 +164,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
               style={{
                 aspectRatio: `${Math.min(Math.max(item.aspectRatio || 0.75, 0.65), 1.6)}`,
               }}
-              className="relative block w-full overflow-hidden bg-[#111]"
+              className="tilt-shadow relative block w-full overflow-hidden bg-raised"
             >
               <Image
                 src={item.thumbUrl}
@@ -196,7 +176,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
             </button>
 
             {item.caption && (
-              <figcaption className="mt-2.5 text-xs leading-relaxed text-[#8e8e8c]">
+              <figcaption className="mt-4 text-[1rem] leading-snug text-muted">
                 {item.caption}
               </figcaption>
             )}
@@ -204,7 +184,6 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
         ))}
       </div>
 
-      {/* Full-Screen Portal Lightbox with swipe & thumbnail strip */}
       {activeItem &&
         lightboxIndex !== null &&
         typeof document !== "undefined" &&
@@ -213,31 +192,30 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Photograph viewer"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060606]/97 p-5 backdrop-blur-sm sm:p-10"
+            className="tone-ebony fixed inset-0 z-[100] flex flex-col px-[var(--gutter)] pt-4 pb-6"
             onClick={closeLightbox}
           >
             <div
-              className="relative flex max-h-[94vh] w-full max-w-5xl flex-col items-center"
-              onClick={(e) => e.stopPropagation()}
+              className="flex min-h-0 flex-1 flex-col"
+              onClick={(event) => event.stopPropagation()}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
-              <div className="mb-4 flex w-full items-center justify-between text-xs text-[#8e8e8c]">
-                <span className="tabular-nums">
-                  {lightboxIndex + 1} of {items.length}
+              <div className="flex items-center justify-between">
+                <span className="label tabular-nums text-muted">
+                  {lightboxIndex + 1} / {items.length}
                 </span>
 
                 <button
                   type="button"
                   onClick={closeLightbox}
-                  aria-label="Close photograph viewer"
-                  className="transition-colors hover:text-[#f3f3f1]"
+                  className="label py-3 transition-colors hover:text-accent"
                 >
-                  Close ×
+                  Close
                 </button>
               </div>
 
-              <div className="relative h-[64vh] w-full bg-[#060606] sm:h-[68vh]">
+              <div className="relative mt-2 min-h-0 flex-1">
                 <Image
                   key={activeItem._id}
                   src={activeItem.fullUrl}
@@ -245,22 +223,22 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                   fill
                   sizes="100vw"
                   className="object-contain"
-                  priority
+                  preload
                 />
               </div>
 
-              <div className="mt-5 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <p className="max-w-2xl text-sm text-[#c6c6c4]">
+              <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="max-w-[52ch] leading-snug">
                   {activeItem.caption || "Rohith Varadarajan"}
                 </p>
 
                 {items.length > 1 && (
-                  <div className="flex shrink-0 items-center gap-6 text-xs text-[#8e8e8c]">
+                  <div className="flex shrink-0 items-center gap-8">
                     <button
                       type="button"
                       onClick={showPrev}
                       aria-label="Previous photograph"
-                      className="transition-colors hover:text-[#f3f3f1]"
+                      className="label py-2 text-muted transition-colors hover:text-fg"
                     >
                       Prev
                     </button>
@@ -268,7 +246,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                       type="button"
                       onClick={showNext}
                       aria-label="Next photograph"
-                      className="transition-colors hover:text-[#f3f3f1]"
+                      className="label py-2 text-muted transition-colors hover:text-fg"
                     >
                       Next
                     </button>
@@ -277,19 +255,20 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
               </div>
 
               {items.length > 1 && (
-                <div className="no-scrollbar mt-5 flex max-w-full gap-2 overflow-x-auto pb-1">
-                  {items.map((thumb, idx) => {
-                    const isCurrent = idx === lightboxIndex;
+                <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+                  {items.map((thumb, index) => {
+                    const isCurrent = index === lightboxIndex;
                     return (
                       <button
                         key={thumb._id}
                         type="button"
-                        onClick={() => setLightboxIndex(idx)}
-                        aria-label={`Jump to photograph ${idx + 1}`}
-                        className={`relative h-12 w-10 shrink-0 overflow-hidden transition-opacity ${
+                        onClick={() => setLightboxIndex(index)}
+                        aria-label={`Jump to photograph ${index + 1}`}
+                        aria-current={isCurrent ? "true" : undefined}
+                        className={`relative h-14 w-11 shrink-0 overflow-hidden border-b-[3px] transition-opacity ${
                           isCurrent
-                            ? "opacity-100 ring-1 ring-[#f3f3f1]"
-                            : "opacity-30 hover:opacity-70"
+                            ? "border-felt opacity-100"
+                            : "border-transparent opacity-40 hover:opacity-80"
                         }`}
                       >
                         <Image

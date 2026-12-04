@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
-import PageWatermark from "@/components/page-watermark";
+import PageTitle from "@/components/page-title";
 import VideoShowcase, { type VideoEntry } from "@/components/video-showcase";
+import { getEmbedUrl, getYouTubeVideoId } from "@/lib/youtube";
 
 export const metadata: Metadata = {
   title: "Videos",
@@ -18,21 +19,6 @@ const allVideosQuery = `*[_type == "video"]
     featuredOnHomepage
   }`;
 
-function getYouTubeVideoId(url: string): string | null {
-  try {
-    const parsedUrl = new URL(url);
-    return (
-      parsedUrl.searchParams.get("v") ||
-      (parsedUrl.hostname === "youtu.be"
-        ? parsedUrl.pathname.slice(1).split("/")[0]
-        : parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]) ||
-      null
-    );
-  } catch {
-    return null;
-  }
-}
-
 type SanityVideo = {
   _id: string;
   title: string;
@@ -40,6 +26,8 @@ type SanityVideo = {
   description?: string | null;
   featuredOnHomepage?: boolean;
 };
+
+const CHANNEL_URL = "https://www.youtube.com/@RohithVaradarajanOfficial";
 
 export default async function Videos() {
   const rawVideos = await client.fetch<SanityVideo[]>(allVideosQuery);
@@ -50,7 +38,7 @@ export default async function Videos() {
       _id: video._id,
       title: video.title,
       videoId,
-      embedUrl: videoId ? `https://www.youtube.com/embed/${videoId}` : null,
+      embedUrl: getEmbedUrl(videoId),
       youtubeUrl: video.youtubeUrl,
       description: video.description,
       featuredOnHomepage: video.featuredOnHomepage,
@@ -58,40 +46,35 @@ export default async function Videos() {
   });
 
   return (
-    <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
-        <PageWatermark
-          title="Videos"
-          as="h1"
-          action={
-            <a
-              href="https://www.youtube.com/@RohithVaradarajanOfficial"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link text-sm"
-            >
-              YouTube channel
-            </a>
-          }
-        />
+    <main className="flex flex-1 flex-col">
+      <PageTitle
+        title="Videos"
+        action={
+          <a
+            href={CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="arrow-link"
+          >
+            YouTube channel
+          </a>
+        }
+      />
 
-        <div className="mt-10">
+      <section className="tone-ebony flex-1">
+        <div className="wrap pt-10 pb-4 lg:pt-14">
           <VideoShowcase videos={videos} />
 
-          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 pt-4 text-sm">
+          <div className="mt-16 flex flex-wrap items-center gap-x-9 gap-y-6 lg:mt-24">
             <a
-              href="https://www.youtube.com/@RohithVaradarajanOfficial"
+              href={CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-link"
+              className="arrow-link"
             >
               More on YouTube
             </a>
-
-            <Link
-              href="/biography"
-              className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
-            >
+            <Link href="/biography" className="arrow-link">
               Biography
             </Link>
           </div>

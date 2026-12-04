@@ -11,12 +11,7 @@ export default function ContactForm() {
     const subject = String(formData.get("subject") || "");
     const message = String(formData.get("message") || "");
 
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      "",
-      message,
-    ].join("\n");
+    const body = [`Name: ${name}`, `Email: ${email}`, "", message].join("\n");
 
     const mailtoUrl =
       `mailto:rohith.thepianist@gmail.com` +
@@ -26,14 +21,14 @@ export default function ContactForm() {
     window.location.href = mailtoUrl;
   }
 
-  const inputClass =
-    "w-full border-b border-[var(--hairline)] bg-transparent px-0 py-3 text-[15px] font-light text-[#f3f3f1] outline-none transition-colors placeholder:text-[#5c5c5a] focus:border-[#c69536]";
+  const fieldClass =
+    "w-full border-b-2 border-rule bg-transparent pt-2 pb-3 text-[1.3rem] text-fg outline-none transition-colors placeholder:text-faint focus:border-accent";
 
-  const labelClass = "block text-xs text-[#8e8e8c]";
+  const labelClass = "label block text-[0.95rem] text-muted";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="space-y-10">
+      <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className={labelClass}>
             Name
@@ -45,7 +40,7 @@ export default function ContactForm() {
             autoComplete="name"
             required
             placeholder="Your name"
-            className={inputClass}
+            className={fieldClass}
           />
         </div>
 
@@ -60,7 +55,7 @@ export default function ContactForm() {
             autoComplete="email"
             required
             placeholder="Your email address"
-            className={inputClass}
+            className={fieldClass}
           />
         </div>
       </div>
@@ -75,7 +70,7 @@ export default function ContactForm() {
           type="text"
           required
           placeholder="Performance enquiry, collaboration, or message"
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
@@ -88,16 +83,14 @@ export default function ContactForm() {
           name="message"
           rows={5}
           required
-          placeholder="Write your message here..."
-          className={`${inputClass} resize-y leading-relaxed`}
+          placeholder="Write your message here"
+          className={`${fieldClass} resize-y leading-[1.5]`}
         />
       </div>
 
-      <div className="pt-2">
-        <button type="submit" className="primary-btn">
-          Send message
-        </button>
-      </div>
+      <button type="submit" className="key-btn">
+        Send message
+      </button>
     </form>
   );
 }

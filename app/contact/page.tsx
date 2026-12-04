@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ContactForm from "@/components/contact-form";
-import PageWatermark from "@/components/page-watermark";
+import PageTitle from "@/components/page-title";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -9,81 +8,63 @@ export const metadata: Metadata = {
     "Contact Rohith Varadarajan for concert bookings, collaborations, or enquiries.",
 };
 
+const channels = [
+  {
+    name: "Instagram",
+    handle: "@rohithvaradarajan",
+    href: "https://www.instagram.com/rohithvaradarajan/",
+  },
+  {
+    name: "YouTube",
+    handle: "RohithVaradarajanOfficial",
+    href: "https://www.youtube.com/@RohithVaradarajanOfficial",
+  },
+];
+
 export default function Contact() {
   return (
-    <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
-        <PageWatermark
-          title="Contact"
-          subtitle="For bookings, collaborations, or general enquiries."
-          as="h1"
-        />
+    <main className="flex flex-1 flex-col">
+      <PageTitle
+        title="Contact"
+        note="For bookings, collaborations, or general enquiries."
+      />
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="bg-[#121213]/90 p-8 sm:p-12 lg:col-span-7">
-            <ContactForm />
+      <section className="tone-ivory flex-1">
+        <div className="wrap grid grid-cols-1 gap-x-20 gap-y-16 py-14 lg:grid-cols-12 lg:py-24">
+          <div className="lg:col-span-7">
+            <h2 className="label text-muted">Write a message</h2>
+            <div className="mt-8">
+              <ContactForm />
+            </div>
           </div>
 
-          <aside className="flex flex-col justify-between gap-12 bg-[#121213]/65 p-8 sm:p-10 lg:col-span-5">
-            <div className="space-y-10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#c69536]">
-                  Email
-                </p>
-                <a
-                  href="mailto:rohith.thepianist@gmail.com"
-                  className="text-link mt-3 break-all font-serif text-2xl font-light"
-                >
-                  rohith.thepianist@gmail.com
-                </a>
-              </div>
+          <aside className="lg:col-span-5">
+            <h2 className="label text-muted">Email</h2>
+            <a
+              href="mailto:rohith.thepianist@gmail.com"
+              className="prose-link mt-4 inline-block text-[1.45rem] break-all"
+            >
+              rohith.thepianist@gmail.com
+            </a>
 
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#c69536]">
-                  Social
-                </p>
-
-                <ul className="mt-4 space-y-2">
-                  <li className="py-2">
-                    <a
-                      href="https://www.instagram.com/rohithvaradarajan/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-wrap items-center justify-between gap-2"
-                    >
-                      <span className="font-serif text-xl text-[#f3f3f1] transition-opacity group-hover:opacity-75">
-                        Instagram
-                      </span>
-                      <span className="text-xs text-[#7a7a78] transition-colors group-hover:text-[#f3f3f1]">
-                        @rohithvaradarajan
-                      </span>
-                    </a>
-                  </li>
-
-                  <li className="py-4">
-                    <a
-                      href="https://www.youtube.com/@RohithVaradarajanOfficial"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-wrap items-center justify-between gap-2"
-                    >
-                      <span className="font-serif text-xl text-[#f3f3f1] transition-opacity group-hover:opacity-75">
-                        YouTube
-                      </span>
-                      <span className="text-xs text-[#7a7a78] transition-colors group-hover:text-[#f3f3f1]">
-                        RohithVaradarajanOfficial
-                      </span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="pt-4 text-sm">
-              <Link href="/videos" className="text-link">
-                Watch performances
-              </Link>
-            </div>
+            <h2 className="label mt-14 text-muted">Elsewhere</h2>
+            <ul className="mt-4 border-t border-rule">
+              {channels.map((channel) => (
+                <li key={channel.name} className="border-b border-rule">
+                  <a
+                    href={channel.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5"
+                  >
+                    <span className="display text-[2.6rem] transition-colors group-hover:text-accent">
+                      {channel.name}
+                    </span>
+                    <span className="text-muted">{channel.handle}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </aside>
         </div>
       </section>

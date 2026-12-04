@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import FormattedDescription from "@/components/formatted-description";
+import VideoStage, { YouTubeThumbnail } from "@/components/video-stage";
+import { shortTitle } from "@/lib/youtube";
 
 export type VideoEntry = {
   _id: string;
@@ -13,174 +15,123 @@ export type VideoEntry = {
   featuredOnHomepage?: boolean;
 };
 
-type VideoShowcaseProps = {
-  videos: VideoEntry[];
-};
-
 type FilterMode = "all" | "featured" | "more";
 
-function YouTubeThumbnail({
-  videoId,
-  alt,
-  className = "",
-}: {
-  videoId: string;
-  alt: string;
-  className?: string;
-}) {
-  const [fallbackForId, setFallbackForId] = useState<string | null>(null);
-  const useFallback = fallbackForId === videoId;
-  const src = useFallback
-    ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
-    : `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+const filters: { id: FilterMode; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "featured", label: "Featured" },
+  { id: "more", label: "More" },
+];
 
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      onError={() => {
-        if (!useFallback) setFallbackForId(videoId);
-      }}
-      onLoad={(e) => {
-        // YouTube returns a 120x90 grey placeholder when maxresdefault is unavailable
-        if (e.currentTarget.naturalWidth <= 120 && !useFallback) {
-          setFallbackForId(videoId);
-        }
-      }}
-    />
-  );
+function applyFilter(videos: VideoEntry[], filter: FilterMode) {
+  if (filter === "featured") return videos.filter((v) => v.featuredOnHomepage);
+  if (filter === "more") return videos.filter((v) => !v.featuredOnHomepage);
+  return videos;
 }
 
-function getShortTitle(rawTitle: string): string {
-  const cleaned = rawTitle.trim().replace(/\.$/, "");
-  const withoutAuthor = cleaned
-    .replace(/\s+by\s+Rohith\s+Varadarajan$/i, "")
-    .trim();
-  return withoutAuthor || cleaned;
-}
-
-export default function VideoShowcase({ videos }: VideoShowcaseProps) {
+export default function VideoShowcase({ videos }: { videos: VideoEntry[] }) {
   const [filter, setFilter] = useState<FilterMode>("all");
   const [activeId, setActiveId] = useState<string>(videos[0]?._id ?? "");
   const [isPlaying, setIsPlaying] = useState(false);
-  const mobileReelRef = useRef<HTMLDivElement | null>(null);
-  const mobileItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const reelRef = useRef<HTMLDivElement | null>(null);
+  const reelItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const filtered = videos.filter((v) => {
-    if (filter === "featured") return Boolean(v.featuredOnHomepage);
-    if (filter === "more") return !v.featuredOnHomepage;
-    return true;
-  });
-
+  const filtered = applyFilter(videos, filter);
   const activeIndex = Math.max(
     0,
-    filtered.findIndex((v) => v._id === activeId)
+    filtered.findIndex((video) => video._id === activeId)
   );
   const activeVideo = filtered[activeIndex] ?? filtered[0] ?? null;
 
-  function selectVideo(video: VideoEntry, autoplay = false) {
+  function selectVideo(video: VideoEntry) {
     setActiveId(video._id);
-    setIsPlaying(autoplay);
+    setIsPlaying(false);
   }
 
-  function handleFilterChange(nextFilter: FilterMode) {
-    setFilter(nextFilter);
+  function changeFilter(next: FilterMode) {
+    setFilter(next);
     setIsPlaying(false);
-    const nextList = videos.filter((v) => {
-      if (nextFilter === "featured") return Boolean(v.featuredOnHomepage);
-      if (nextFilter === "more") return !v.featuredOnHomepage;
-      return true;
-    });
+    const nextList = applyFilter(videos, next);
     if (nextList.length > 0 && !nextList.some((v) => v._id === activeId)) {
       setActiveId(nextList[0]._id);
     }
   }
 
-  function showPrev() {
+  function step(direction: 1 | -1) {
     if (filtered.length <= 1) return;
-    const prevIdx = (activeIndex - 1 + filtered.length) % filtered.length;
-    selectVideo(filtered[prevIdx], false);
+    const next =
+      (activeIndex + direction + filtered.length) % filtered.length;
+    selectVideo(filtered[next]);
   }
 
-  function showNext() {
-    if (filtered.length <= 1) return;
-    const nextIdx = (activeIndex + 1) % filtered.length;
-    selectVideo(filtered[nextIdx], false);
-  }
-
-  // Keep active mobile thumbnail centered inside the horizontal reel only (never scrolls page vertically)
+  // Keep the chosen thumbnail centred in the mobile strip without moving the page.
   useEffect(() => {
     if (!activeVideo) return;
-    const container = mobileReelRef.current;
-    const target = mobileItemRefs.current[activeVideo._id];
-    if (!container || !target) return;
+    const strip = reelRef.current;
+    const item = reelItemRefs.current[activeVideo._id];
+    if (!strip || !item) return;
 
-    const targetLeft =
-      target.offsetLeft - container.clientWidth / 2 + target.clientWidth / 2;
-    container.scrollTo({
-      left: Math.max(0, targetLeft),
+    strip.scrollTo({
+      left: Math.max(
+        0,
+        item.offsetLeft - strip.clientWidth / 2 + item.clientWidth / 2
+      ),
       behavior: "smooth",
     });
   }, [activeVideo]);
 
   if (!activeVideo) {
     return (
-      <p className="py-12 text-sm text-[#8e8e8c]">
-        Performances will be added here soon.
-      </p>
+      <p className="py-12 text-muted">Performances will be added here soon.</p>
     );
   }
 
-  const tabs: { id: FilterMode; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "featured", label: "Featured" },
-    { id: "more", label: "More" },
-  ];
-
-  const cleanActiveTitle = activeVideo.title.trim().replace(/\.$/, "");
+  const activeTitle = shortTitle(activeVideo.title);
 
   return (
     <div>
-      {/* Quiet filter switcher + Prev / Next */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-7">
-          {tabs.map((tab) => {
-            const active = filter === tab.id;
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
+        <div className="flex items-center gap-8">
+          {filters.map((item) => {
+            const isActive = filter === item.id;
             return (
               <button
-                key={tab.id}
+                key={item.id}
                 type="button"
-                onClick={() => handleFilterChange(tab.id)}
-                className={`pb-1.5 text-[13px] transition-colors ${
-                  active
-                    ? "border-b border-[#c69536] text-[#f3f3f1]"
-                    : "border-b border-transparent text-[#7a7a78] hover:text-[#f3f3f1]"
+                onClick={() => changeFilter(item.id)}
+                aria-pressed={isActive}
+                className={`label relative py-2 transition-colors ${
+                  isActive ? "text-fg" : "text-muted hover:text-fg"
                 }`}
               >
-                {tab.label}
+                {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-0.5 h-[3px] bg-felt"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
         {filtered.length > 1 && (
-          <div className="flex items-center gap-5 text-xs text-[#8e8e8c]">
+          <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={showPrev}
-              className="transition-colors hover:text-[#f3f3f1]"
+              onClick={() => step(-1)}
+              className="label py-2 text-muted transition-colors hover:text-fg"
             >
               Prev
             </button>
-            <span className="tabular-nums text-[#666664]">
+            <span className="label tabular-nums text-faint">
               {activeIndex + 1} / {filtered.length}
             </span>
             <button
               type="button"
-              onClick={showNext}
-              className="transition-colors hover:text-[#f3f3f1]"
+              onClick={() => step(1)}
+              className="label py-2 text-muted transition-colors hover:text-fg"
             >
               Next
             </button>
@@ -188,101 +139,62 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
         )}
       </div>
 
-      {/* Concert Screening Room: Cinema Stage (left) + Programme Queue (right on desktop) */}
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.55fr_0.95fr] lg:gap-12">
-        {/* Left: Active Stage + Programme Notes */}
+      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-10 lg:grid-cols-[1.62fr_1fr]">
         <div className="min-w-0">
-          <div className="relative aspect-video w-full overflow-hidden bg-black">
-            {isPlaying && activeVideo.embedUrl ? (
-              <iframe
-                key={activeVideo._id}
-                src={`${activeVideo.embedUrl}?autoplay=1&rel=0`}
-                title={cleanActiveTitle}
-                className="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            ) : activeVideo.videoId ? (
-              <button
-                type="button"
-                onClick={() => setIsPlaying(true)}
-                aria-label={`Play ${cleanActiveTitle}`}
-                className="group relative block h-full w-full text-left focus-visible:outline-1 focus-visible:outline-white/70"
-              >
-                <YouTubeThumbnail
-                  videoId={activeVideo.videoId}
-                  alt={cleanActiveTitle}
-                  className="h-full w-full object-cover brightness-[0.86] transition-all duration-700 ease-out group-hover:scale-[1.02] group-hover:brightness-95"
-                />
+          <VideoStage
+            videoId={activeVideo.videoId}
+            embedUrl={activeVideo.embedUrl}
+            title={activeTitle}
+            playing={isPlaying}
+            onPlay={() => setIsPlaying(true)}
+          />
 
-                {/* Subtle bottom dark gradient */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-                />
-
-                {/* Minimalist monochrome play button */}
-                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/55 bg-black/45 text-[#f3f3f1] backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:border-white group-hover:bg-[#f3f3f1] group-hover:text-[#0a0a0a] sm:h-20 sm:w-20">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="ml-1 h-6 w-6 sm:h-7 sm:w-7"
-                    fill="currentColor"
-                  >
-                    <path d="M8 5.5v13l11-6.5L8 5.5Z" />
-                  </svg>
-                </span>
-              </button>
-            ) : (
-              <div className="flex h-full items-center justify-center bg-[#111] text-sm text-[#8e8e8c]">
-                Video unavailable
-              </div>
-            )}
-          </div>
-
-          {/* Mobile-only horizontal thumbnail reel right below the stage */}
+          {/* Small screens pick from a strip under the frame */}
           {filtered.length > 1 && (
             <div
-              ref={mobileReelRef}
-              className="no-scrollbar relative mt-4 flex gap-3 overflow-x-auto pb-1 lg:hidden"
+              ref={reelRef}
+              className="no-scrollbar relative mt-5 flex gap-3 overflow-x-auto pb-1 lg:hidden"
             >
               {filtered.map((video) => {
                 const isSelected = video._id === activeVideo._id;
-                const shortTitle = getShortTitle(video.title);
+                const title = shortTitle(video.title);
 
                 return (
                   <button
                     key={video._id}
-                    ref={(el) => {
-                      mobileItemRefs.current[video._id] = el;
+                    ref={(element) => {
+                      reelItemRefs.current[video._id] = element;
                     }}
                     type="button"
-                    onClick={() => selectVideo(video, false)}
+                    onClick={() => selectVideo(video)}
                     aria-current={isSelected ? "true" : undefined}
-                    className={`w-40 shrink-0 text-left transition-opacity ${
-                      isSelected ? "opacity-100" : "opacity-45"
-                    }`}
+                    className="w-40 shrink-0 text-left"
                   >
                     <div
-                      className={`relative aspect-video w-full overflow-hidden bg-[#111] ${
-                        isSelected ? "ring-1 ring-[#f3f3f1]" : ""
+                      className={`relative aspect-video w-full bg-raised transition-opacity ${
+                        isSelected ? "opacity-100" : "opacity-50"
                       }`}
                     >
                       {video.videoId && (
                         <YouTubeThumbnail
                           videoId={video.videoId}
-                          alt={shortTitle}
+                          alt=""
                           className="h-full w-full object-cover"
+                        />
+                      )}
+                      {isSelected && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-[3px] h-[3px] bg-felt"
                         />
                       )}
                     </div>
                     <p
-                      className={`mt-2 line-clamp-2 text-xs leading-snug ${
-                        isSelected ? "text-[#f3f3f1]" : "text-[#8e8e8c]"
+                      className={`mt-3 line-clamp-2 text-[0.95rem] leading-snug ${
+                        isSelected ? "text-fg" : "text-muted"
                       }`}
                     >
-                      {shortTitle}
+                      {title}
                     </p>
                   </button>
                 );
@@ -290,91 +202,86 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
             </div>
           )}
 
-          {/* Active Video Programme Notes */}
-          <div className="mt-7" aria-live="polite">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h2 className="font-serif text-3xl font-light leading-tight text-[#f3f3f1] sm:text-4xl">
-                {cleanActiveTitle}
-              </h2>
-
-              <a
-                href={activeVideo.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 text-xs text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
-              >
-                Open on YouTube
-              </a>
-            </div>
+          <div className="mt-9" aria-live="polite">
+            <h2 className="display text-[clamp(2.6rem,4.6vw,4.25rem)]">
+              {activeTitle}
+            </h2>
 
             {activeVideo.description && (
-              <div className="mt-5 max-w-[64ch]">
+              <div className="mt-6 max-w-[62ch]">
                 <FormattedDescription text={activeVideo.description} />
               </div>
             )}
+
+            <a
+              href={activeVideo.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="arrow-link mt-8"
+            >
+              Open on YouTube
+            </a>
           </div>
         </div>
 
-        {/* Right (Desktop): Recital Programme Queue */}
-        <aside
-          aria-label="Performance programme"
-          className="hidden min-w-0 lg:block"
-        >
-          <p className="mb-4 text-xs text-[#7a7a78]">Programme</p>
-
-          <ul className="space-y-3">
+        <aside aria-label="All performances" className="hidden lg:block">
+          <ol className="border-t border-rule">
             {filtered.map((video) => {
               const isSelected = video._id === activeVideo._id;
-              const shortTitle = getShortTitle(video.title);
+              const title = shortTitle(video.title);
 
               return (
-                <li key={video._id}>
+                <li key={video._id} className="relative border-b border-rule">
                   <button
                     type="button"
-                    onClick={() => selectVideo(video, false)}
+                    onClick={() => selectVideo(video)}
                     aria-current={isSelected ? "true" : undefined}
-                    className={`group flex w-full items-center gap-4 border-l-2 p-2.5 text-left transition-all duration-200 ${
-                      isSelected
-                        ? "border-[#c69536] bg-[#121213]/90"
-                        : "border-transparent opacity-65 hover:bg-white/[0.03] hover:opacity-100"
-                    }`}
+                    className="group flex w-full items-center gap-5 py-4 text-left"
                   >
-                    <div className="relative aspect-video w-28 shrink-0 overflow-hidden bg-[#111]">
+                    <div
+                      className={`relative aspect-video w-[7.5rem] shrink-0 bg-raised transition-opacity ${
+                        isSelected
+                          ? "opacity-100"
+                          : "opacity-55 group-hover:opacity-100"
+                      }`}
+                    >
                       {video.videoId && (
                         <YouTubeThumbnail
                           videoId={video.videoId}
-                          alt={shortTitle}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          alt=""
+                          className="h-full w-full object-cover"
                         />
-                      )}
-                      {isSelected && (
-                        <span className="absolute bottom-1.5 left-1.5 bg-black/75 px-1.5 py-0.5 text-[10px] tracking-[0.06em] text-[#f3f3f1]">
-                          {isPlaying ? "Playing" : "Selected"}
-                        </span>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`line-clamp-2 font-serif text-lg leading-snug transition-colors ${
+                        className={`display line-clamp-2 text-[1.6rem] leading-[0.98] transition-colors ${
                           isSelected
-                            ? "text-[#f3f3f1]"
-                            : "text-[#c4c4c2] group-hover:text-[#f3f3f1]"
+                            ? "text-fg"
+                            : "text-muted group-hover:text-fg"
                         }`}
                       >
-                        {shortTitle}
+                        {title}
                       </p>
-                      {video.featuredOnHomepage && (
-                        <p className="mt-1 text-[11px] text-[#7a7a78]">
-                          Featured
+                      {isSelected && (
+                        <p className="mt-2 text-[0.95rem] text-muted italic">
+                          {isPlaying ? "Now playing" : "Selected"}
                         </p>
                       )}
                     </div>
                   </button>
+
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-px left-0 h-[3px] w-full bg-felt"
+                    />
+                  )}
                 </li>
               );
             })}
-          </ul>
+          </ol>
         </aside>
       </div>
     </div>

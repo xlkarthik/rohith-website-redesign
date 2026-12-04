@@ -10,17 +10,14 @@ function renderInlineEmphasis(line: string): React.ReactNode[] {
   return parts.map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={index} className="font-normal text-[#f3f3f1]">
+        <strong key={index} className="font-semibold text-fg">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith("*") && part.endsWith("*")) {
       return (
-        <em
-          key={index}
-          className="font-serif text-[1.12em] italic text-[#d9d9d7]"
-        >
+        <em key={index} className="italic text-fg">
           {part.slice(1, -1)}
         </em>
       );
@@ -69,7 +66,7 @@ export default function FormattedDescription({
       {proseBlocks.map((paragraph, index) => (
         <p
           key={index}
-          className="text-[14.5px] leading-[1.8] text-[#9a9a98] sm:text-[15px]"
+          className="leading-[1.62] text-muted"
         >
           {renderInlineEmphasis(paragraph)}
         </p>
@@ -77,14 +74,14 @@ export default function FormattedDescription({
 
       {creditItems.length > 0 && !compact && (
         <details className="group pt-2">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-2 border-b border-[var(--hairline)] pb-1 text-xs tracking-[0.06em] text-[#9a9a98] transition-colors hover:border-[#f3f3f1] hover:text-[#f3f3f1]">
+          <summary className="label inline-flex cursor-pointer list-none items-center gap-3 border-b border-rule pb-1.5 text-muted transition-colors hover:border-fg hover:text-fg">
             <span>{creditsHeading || "Credits"}</span>
-            <span className="transition-transform duration-200 group-open:rotate-45">
+            <span className="font-serif text-[1.2em] leading-none tracking-normal transition-transform duration-200 group-open:rotate-45">
               +
             </span>
           </summary>
 
-          <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-1.5 border-l border-[var(--hairline)] pl-4 text-xs text-[#8e8e8c] sm:grid-cols-2">
+          <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-1.5 text-[0.98rem] text-muted sm:grid-cols-2">
             {creditItems.map((item, idx) => {
               const colonIndex = item.indexOf(":");
               if (colonIndex > 0) {
@@ -92,13 +89,13 @@ export default function FormattedDescription({
                 const value = item.slice(colonIndex + 1).trim();
                 return (
                   <li key={idx} className="leading-relaxed">
-                    <span className="text-[#d4d4d2]">{role}:</span>{" "}
+                    <span className="text-fg">{role}:</span>{" "}
                     <span>{renderInlineEmphasis(value)}</span>
                   </li>
                 );
               }
               return (
-                <li key={idx} className="leading-relaxed text-[#c6c6c4]">
+                <li key={idx} className="leading-relaxed text-fg">
                   {renderInlineEmphasis(item)}
                 </li>
               );
