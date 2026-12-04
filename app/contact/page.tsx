@@ -61,13 +61,13 @@ export default function Contact() {
                     href="https://www.instagram.com/rohithvaradarajan/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
+                    className="group flex flex-wrap items-center justify-between gap-2 border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
                   >
-                    <span className="flex items-center gap-4">
+                    <span className="flex items-center gap-3">
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 24 24"
-                        className="h-5 w-5 text-[var(--accent)]"
+                        className="h-5 w-5 shrink-0 text-[var(--accent)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"
@@ -95,13 +95,13 @@ export default function Contact() {
                     href="https://www.youtube.com/@RohithVaradarajanOfficial"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
+                    className="group flex flex-wrap items-center justify-between gap-2 border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
                   >
-                    <span className="flex items-center gap-4">
+                    <span className="flex items-center gap-3">
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 24 24"
-                        className="h-5 w-5 text-[var(--accent)]"
+                        className="h-5 w-5 shrink-0 text-[var(--accent)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"

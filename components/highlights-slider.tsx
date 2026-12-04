@@ -51,7 +51,7 @@ export default function HighlightsSlider({ items }: HighlightsSliderProps) {
         className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12"
       >
         {/* Quote body */}
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <span
             aria-hidden="true"
             className="block font-serif text-5xl italic leading-none text-[var(--accent)] sm:text-6xl"
@@ -64,7 +64,7 @@ export default function HighlightsSlider({ items }: HighlightsSliderProps) {
         </div>
 
         {/* Attribution */}
-        <div className="flex flex-col items-start gap-1.5 border-t border-[#222] pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+        <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-[#222] pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
           <p className="font-sans text-xl font-normal uppercase tracking-[0.03em] text-white">
             {current.source}
           </p>

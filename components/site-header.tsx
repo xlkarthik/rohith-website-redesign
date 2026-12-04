@@ -22,13 +22,13 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-[var(--page-width)] items-center justify-between px-[var(--page-gutter)] lg:h-[104px]">
         {/* Brand wordmark: visible on mobile & all subpages; hidden on desktop home where hero displays performer name */}
         <div
-          className={`flex flex-col transition-opacity duration-300 ${
+          className={`flex min-w-0 flex-col transition-opacity duration-300 ${
             isHome ? "lg:pointer-events-none lg:opacity-0" : "opacity-100"
           }`}
         >
           <Link
             href="/"
-            className="font-sans text-2xl font-normal leading-none tracking-[0.01em] text-white transition-colors hover:text-[var(--accent)] lg:text-[2.25rem]"
+            className="truncate font-sans text-xl font-normal leading-none tracking-[0.01em] text-white transition-colors hover:text-[var(--accent)] sm:text-2xl lg:text-[2.25rem]"
             aria-label="Rohith Varadarajan home"
           >
             Rohith Varadarajan
@@ -92,7 +92,7 @@ export default function SiteHeader() {
         {/* Mobile hamburger */}
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center text-white transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-white transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] lg:hidden"
           aria-label={
             isMenuOpen ? "Close navigation menu" : "Open navigation menu"
           }

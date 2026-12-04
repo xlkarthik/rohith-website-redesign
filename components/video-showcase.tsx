@@ -78,9 +78,9 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
           return (
             <article
               key={video._id}
-              className="grid grid-cols-1 border border-[#1f1f1f] bg-[#121212] lg:grid-cols-[1.35fr_1fr]"
+              className="grid grid-cols-1 overflow-hidden border border-[#1f1f1f] bg-[#121212] lg:grid-cols-[1.35fr_1fr]"
             >
-              <div className="aspect-video w-full bg-black lg:min-h-full">
+              <div className="aspect-video w-full min-w-0 bg-black lg:min-h-full">
                 {video.embedUrl ? (
                   <iframe
                     src={video.embedUrl}
@@ -100,7 +100,7 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
                 )}
               </div>
 
-              <div className="flex flex-col justify-between p-7 sm:p-10">
+              <div className="flex min-w-0 flex-col justify-between p-7 sm:p-10">
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <span

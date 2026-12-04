@@ -57,10 +57,10 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Main architectural stage block */}
-      <div className="relative bg-[#121212] border border-[#1f1f1f]">
+      <div className="relative overflow-hidden border border-[#1f1f1f] bg-[#121212]">
         <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.95fr]">
           {/* Media Stage */}
-          <div className="relative bg-black">
+          <div className="relative min-w-0 bg-black">
             {currentSlide.type === "video" && currentSlide.embedUrl ? (
               <div className="aspect-video w-full">
                 <YouTubePlayer
@@ -96,7 +96,7 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
 
           {/* Editorial Programme Notes */}
           <div
-            className="flex flex-col justify-between p-7 sm:p-10 lg:p-12"
+            className="flex min-w-0 flex-col justify-between p-7 sm:p-10 lg:p-12"
             aria-live="polite"
           >
             <div>
@@ -204,7 +204,7 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
                   setIsPaused(true);
                 }}
                 aria-current={isActive ? "true" : undefined}
-                className={`group flex flex-col items-start border px-5 py-4 text-left transition-all duration-300 ${
+                className={`group flex min-w-0 w-full flex-col items-start overflow-hidden border px-5 py-4 text-left transition-all duration-300 ${
                   isActive
                     ? "border-[var(--accent)] bg-[#141414]"
                     : "border-[#1c1c1c] bg-[#0a0a0a] hover:border-[#333] hover:bg-[#121212]"

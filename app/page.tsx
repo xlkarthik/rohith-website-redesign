@@ -197,21 +197,21 @@ export default async function Home() {
             </div>
           )}
 
-          <div className="relative z-10 max-w-2xl">
-            <h1 className="hero-performer-name text-[clamp(2.85rem,6.4vw,5.4rem)]">
+          <div className="relative z-10 max-w-2xl min-w-0">
+            <h1 className="hero-performer-name text-[clamp(2.25rem,6.4vw,5.4rem)]">
               Rohith
               <br />
               Varadarajan
             </h1>
           </div>
 
-          <div className="relative z-10 mt-10 max-w-2xl lg:mt-auto lg:pt-20">
-            <p className="font-sans text-[clamp(1.7rem,3.4vw,3.25rem)] font-bold uppercase leading-[1.06] tracking-[0.01em] text-white">
+          <div className="relative z-10 mt-10 max-w-2xl min-w-0 lg:mt-auto lg:pt-20">
+            <p className="font-sans text-[clamp(1.45rem,3.4vw,3.25rem)] font-bold uppercase leading-[1.06] tracking-[0.01em] text-white">
               Pianist &amp; Composer
             </p>
 
             <p
-              className="mt-1.5 text-[clamp(1.65rem,3.1vw,2.85rem)] font-bold italic leading-[1.12] text-[var(--accent)]"
+              className="mt-1.5 text-[clamp(1.4rem,3.1vw,2.85rem)] font-bold italic leading-[1.12] text-[var(--accent)]"
               style={{ fontFamily: "var(--font-serif-accent), serif" }}
             >
               Classical, Jazz &amp; Beyond
