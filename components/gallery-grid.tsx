@@ -16,155 +16,93 @@ type GalleryGridProps = {
   items: GalleryItem[];
 };
 
-type ViewMode = "editorial" | "filmstrip";
+type IndexedItem = {
+  item: GalleryItem;
+  index: number;
+  ratio: number;
+};
 
-type EditorialRow =
-  | { kind: "wide"; item: GalleryItem; index: number }
-  | {
-      kind: "pair";
-      left: { item: GalleryItem; index: number };
-      right?: { item: GalleryItem; index: number };
-      flip: boolean;
-    };
+// Group photos into tight justified rows so outer edges always align flush
+// and every photo keeps its natural proportions with zero awkward gaps.
+function buildJustifiedRows(items: GalleryItem[]): IndexedItem[][] {
+  const indexed: IndexedItem[] = items.map((item, index) => ({
+    item,
+    index,
+    ratio: Math.min(Math.max(item.aspectRatio || 0.75, 0.58), 1.85),
+  }));
 
-function buildEditorialRows(items: GalleryItem[]): EditorialRow[] {
-  const rows: EditorialRow[] = [];
-  let pending: { item: GalleryItem; index: number } | null = null;
-  let pairCount = 0;
+  const rows: IndexedItem[][] = [];
+  let currentRow: IndexedItem[] = [];
+  let rowRatioSum = 0;
 
-  items.forEach((item, index) => {
-    const isLandscape = item.aspectRatio > 1.12;
+  for (let i = 0; i < indexed.length; i++) {
+    const entry = indexed[i];
+    currentRow.push(entry);
+    rowRatioSum += entry.ratio;
 
-    if (isLandscape) {
-      if (pending) {
-        rows.push({ kind: "pair", left: pending, flip: pairCount % 2 === 1 });
-        pairCount += 1;
-        pending = null;
-      }
-      rows.push({ kind: "wide", item, index });
-      return;
+    const remaining = indexed.length - 1 - i;
+    const reachedTarget = currentRow.length >= 3 || rowRatioSum >= 2.15;
+
+    // Avoid leaving a single orphan photo on the last row when possible
+    if (reachedTarget && remaining !== 1) {
+      rows.push(currentRow);
+      currentRow = [];
+      rowRatioSum = 0;
     }
+  }
 
-    if (!pending) {
-      pending = { item, index };
-    } else {
-      rows.push({
-        kind: "pair",
-        left: pending,
-        right: { item, index },
-        flip: pairCount % 2 === 1,
-      });
-      pairCount += 1;
-      pending = null;
-    }
-  });
-
-  if (pending) {
-    rows.push({ kind: "pair", left: pending, flip: pairCount % 2 === 1 });
+  if (currentRow.length > 0) {
+    rows.push(currentRow);
   }
 
   return rows;
 }
 
 export default function GalleryGrid({ items }: GalleryGridProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>("editorial");
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [filmIndex, setFilmIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
-  const stripRef = useRef<HTMLDivElement | null>(null);
-  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
-  const showPrevLightbox = useCallback(() => {
+  const showPrev = useCallback(() => {
     setLightboxIndex((curr) =>
       curr === null ? null : (curr - 1 + items.length) % items.length
     );
   }, [items.length]);
-  const showNextLightbox = useCallback(() => {
+  const showNext = useCallback(() => {
     setLightboxIndex((curr) =>
       curr === null ? null : (curr + 1) % items.length
     );
   }, [items.length]);
 
-  const showPrevFilm = useCallback(() => {
-    setFilmIndex((curr) => (curr - 1 + items.length) % items.length);
-  }, [items.length]);
-  const showNextFilm = useCallback(() => {
-    setFilmIndex((curr) => (curr + 1) % items.length);
-  }, [items.length]);
-
-  // Keyboard navigation for Lightbox and Filmstrip
   useEffect(() => {
+    if (lightboxIndex === null) return;
+
     function onKeyDown(e: KeyboardEvent) {
-      if (lightboxIndex !== null) {
-        if (e.key === "Escape") closeLightbox();
-        if (e.key === "ArrowLeft") showPrevLightbox();
-        if (e.key === "ArrowRight") showNextLightbox();
-        return;
-      }
-
-      if (viewMode === "filmstrip") {
-        if (e.key === "ArrowLeft") showPrevFilm();
-        if (e.key === "ArrowRight") showNextFilm();
-      }
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "ArrowRight") showNext();
     }
 
-    if (lightboxIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [
-    lightboxIndex,
-    viewMode,
-    closeLightbox,
-    showPrevLightbox,
-    showNextLightbox,
-    showPrevFilm,
-    showNextFilm,
-  ]);
-
-  // Keep selected thumbnail centered inside the filmstrip container only
-  useEffect(() => {
-    if (viewMode !== "filmstrip") return;
-    const container = stripRef.current;
-    const activeThumb = thumbRefs.current[filmIndex];
-    if (!container || !activeThumb) return;
-
-    const targetLeft =
-      activeThumb.offsetLeft -
-      container.clientWidth / 2 +
-      activeThumb.clientWidth / 2;
-
-    container.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: "smooth",
-    });
-  }, [filmIndex, viewMode]);
+  }, [lightboxIndex, closeLightbox, showPrev, showNext]);
 
   function handleTouchStart(e: React.TouchEvent) {
     touchStartX.current = e.touches[0]?.clientX ?? null;
   }
 
-  function handleTouchEnd(
-    e: React.TouchEvent,
-    onPrev: () => void,
-    onNext: () => void
-  ) {
+  function handleTouchEnd(e: React.TouchEvent) {
     if (touchStartX.current === null) return;
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
     if (Math.abs(delta) < 42) return;
-    if (delta > 0) onPrev();
-    else onNext();
+    if (delta > 0) showPrev();
+    else showNext();
   }
 
   if (items.length === 0) {
@@ -180,273 +118,94 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
     );
   }
 
-  const rows = buildEditorialRows(items);
-  const activeLightbox = lightboxIndex !== null ? items[lightboxIndex] : null;
-  const activeFilm = items[filmIndex];
+  const rows = buildJustifiedRows(items);
+  const activeItem = lightboxIndex !== null ? items[lightboxIndex] : null;
 
   return (
     <>
-      {/* Header + quiet Editorial / Filmstrip view toggle */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="font-serif text-4xl font-light tracking-[-0.015em] text-[#f3f3f1] sm:text-5xl">
           Gallery
         </h1>
-
-        <div className="flex items-center gap-6 text-[13px]">
-          <button
-            type="button"
-            onClick={() => setViewMode("editorial")}
-            aria-pressed={viewMode === "editorial"}
-            className={`pb-1 transition-colors ${
-              viewMode === "editorial"
-                ? "border-b border-[#f3f3f1] text-[#f3f3f1]"
-                : "text-[#7a7a78] hover:text-[#f3f3f1]"
-            }`}
-          >
-            Editorial
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode("filmstrip")}
-            aria-pressed={viewMode === "filmstrip"}
-            className={`pb-1 transition-colors ${
-              viewMode === "filmstrip"
-                ? "border-b border-[#f3f3f1] text-[#f3f3f1]"
-                : "text-[#7a7a78] hover:text-[#f3f3f1]"
-            }`}
-          >
-            Filmstrip
-          </button>
-        </div>
+        <p className="text-xs text-[#7a7a78]">Click any photo to view full size</p>
       </div>
 
-      {/* ================================================================
-          VIEW 1: EDITORIAL EXHIBITION WALL (ASYMMETRIC + FOCUS SPOTLIGHT)
-         ================================================================ */}
-      {viewMode === "editorial" && (
-        <div
-          className="mt-14 space-y-16 lg:mt-20 lg:space-y-28"
-          onMouseLeave={() => setHoveredIndex(null)}
-        >
-          {rows.map((row, rowIdx) => {
-            if (row.kind === "wide") {
-              const isDimmed =
-                hoveredIndex !== null && hoveredIndex !== row.index;
+      {/* Desktop & Tablet: Tight flush-aligned justified mosaic */}
+      <div className="mt-10 hidden space-y-3 md:block">
+        {rows.map((row, rowIdx) => {
+          const totalRatio = row.reduce((sum, entry) => sum + entry.ratio, 0);
 
-              return (
-                <figure
-                  key={row.item._id}
-                  onMouseEnter={() => setHoveredIndex(row.index)}
-                  className={`mx-auto max-w-[980px] transition-opacity duration-500 ${
-                    isDimmed ? "lg:opacity-45" : "opacity-100"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(row.index)}
-                    aria-label={`View photograph: ${row.item.caption || `Photo ${row.index + 1}`}`}
-                    className="photo-blend-soft group block w-full focus-visible:outline-1 focus-visible:outline-white/50"
-                    style={{
-                      aspectRatio: `${Math.min(Math.max(row.item.aspectRatio, 1.25), 1.85)}`,
-                    }}
-                  >
-                    <Image
-                      src={row.item.thumbUrl}
-                      alt={row.item.caption || "Rohith Varadarajan"}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 980px"
-                      className="object-cover brightness-[0.95] transition-all duration-700 ease-out group-hover:scale-[1.02] group-hover:brightness-100"
-                    />
-                  </button>
-
-                  {row.item.caption && (
-                    <figcaption className="mt-4 max-w-xl text-sm text-[#8e8e8c]">
-                      {row.item.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              );
-            }
-
-            // Asymmetric staggered portrait pair (7/5 alternating with 5/7)
-            const leftSpan = row.flip ? "lg:col-span-5" : "lg:col-span-7";
-            const rightSpan = row.flip ? "lg:col-span-7" : "lg:col-span-5";
-            const leftOffset = row.flip ? "lg:mt-24" : "";
-            const rightOffset = row.flip ? "" : "lg:mt-24";
-
-            const leftDimmed =
-              hoveredIndex !== null && hoveredIndex !== row.left.index;
-            const rightDimmed =
-              row.right &&
-              hoveredIndex !== null &&
-              hoveredIndex !== row.right.index;
-
-            return (
-              <div
-                key={`pair-${rowIdx}-${row.left.item._id}`}
-                className="grid grid-cols-1 items-start gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-14"
-              >
-                <figure
-                  onMouseEnter={() => setHoveredIndex(row.left.index)}
-                  className={`${leftSpan} ${leftOffset} transition-opacity duration-500 ${
-                    leftDimmed ? "lg:opacity-45" : "opacity-100"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(row.left.index)}
-                    aria-label={`View photograph: ${row.left.item.caption || `Photo ${row.left.index + 1}`}`}
-                    className="photo-blend-soft group block aspect-[4/5] w-full focus-visible:outline-1 focus-visible:outline-white/50"
-                  >
-                    <Image
-                      src={row.left.item.thumbUrl}
-                      alt={row.left.item.caption || "Rohith Varadarajan"}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 55vw"
-                      className="object-cover object-top brightness-[0.95] transition-all duration-700 ease-out group-hover:scale-[1.025] group-hover:brightness-100"
-                    />
-                  </button>
-
-                  {row.left.item.caption && (
-                    <figcaption className="mt-4 max-w-md text-sm text-[#8e8e8c]">
-                      {row.left.item.caption}
-                    </figcaption>
-                  )}
-                </figure>
-
-                {row.right && (
-                  <figure
-                    onMouseEnter={() => setHoveredIndex(row.right!.index)}
-                    className={`${rightSpan} ${rightOffset} transition-opacity duration-500 ${
-                      rightDimmed ? "lg:opacity-45" : "opacity-100"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setLightboxIndex(row.right!.index)}
-                      aria-label={`View photograph: ${row.right.item.caption || `Photo ${row.right.index + 1}`}`}
-                      className="photo-blend-soft group block aspect-[4/5] w-full focus-visible:outline-1 focus-visible:outline-white/50"
-                    >
-                      <Image
-                        src={row.right.item.thumbUrl}
-                        alt={row.right.item.caption || "Rohith Varadarajan"}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                        className="object-cover object-top brightness-[0.95] transition-all duration-700 ease-out group-hover:scale-[1.025] group-hover:brightness-100"
-                      />
-                    </button>
-
-                    {row.right.item.caption && (
-                      <figcaption className="mt-4 max-w-md text-sm text-[#8e8e8c]">
-                        {row.right.item.caption}
-                      </figcaption>
-                    )}
-                  </figure>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ================================================================
-          VIEW 2: CINEMA FILMSTRIP / DARKROOM LIGHT TABLE
-         ================================================================ */}
-      {viewMode === "filmstrip" && activeFilm && (
-        <div className="mt-12 lg:mt-16">
-          {/* Large active stage */}
-          <div
-            className="relative mx-auto aspect-[4/5] max-h-[68vh] w-full max-w-4xl bg-[#0a0a0a] sm:aspect-[16/10]"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={(e) => handleTouchEnd(e, showPrevFilm, showNextFilm)}
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxIndex(filmIndex)}
-              aria-label="Open full screen"
-              className="relative block h-full w-full cursor-zoom-in focus-visible:outline-1 focus-visible:outline-white/50"
-            >
-              <Image
-                key={activeFilm._id}
-                src={activeFilm.fullUrl}
-                alt={activeFilm.caption || "Rohith Varadarajan"}
-                fill
-                sizes="(max-width: 1024px) 100vw, 960px"
-                className="object-contain transition-opacity duration-500"
-                priority
-              />
-            </button>
-          </div>
-
-          {/* Caption + Prev / Next */}
-          <div className="mx-auto mt-6 flex max-w-4xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-sm text-[#c6c6c4]">
-              {activeFilm.caption || "Rohith Varadarajan"}
-            </p>
-
-            <div className="flex shrink-0 items-center gap-6 text-xs text-[#8e8e8c]">
-              <button
-                type="button"
-                onClick={showPrevFilm}
-                className="transition-colors hover:text-[#f3f3f1]"
-              >
-                Prev
-              </button>
-              <span className="tabular-nums text-[#666664]">
-                {filmIndex + 1} / {items.length}
-              </span>
-              <button
-                type="button"
-                onClick={showNextFilm}
-                className="transition-colors hover:text-[#f3f3f1]"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-
-          {/* Horizontal scrollable contact-sheet filmstrip */}
-          <div
-            ref={stripRef}
-            className="no-scrollbar relative mx-auto mt-10 flex max-w-4xl gap-3 overflow-x-auto pb-2"
-          >
-            {items.map((item, idx) => {
-              const isSelected = idx === filmIndex;
-              return (
+          return (
+            <div key={`row-${rowIdx}`} className="flex gap-3">
+              {row.map(({ item, index, ratio }) => (
                 <button
                   key={item._id}
-                  ref={(el) => {
-                    thumbRefs.current[idx] = el;
-                  }}
                   type="button"
-                  onClick={() => setFilmIndex(idx)}
-                  aria-label={`Select photograph ${idx + 1}`}
-                  aria-current={isSelected ? "true" : undefined}
-                  className={`relative h-20 w-16 shrink-0 overflow-hidden transition-all duration-300 sm:h-24 sm:w-20 ${
-                    isSelected
-                      ? "opacity-100 ring-1 ring-[#f3f3f1]"
-                      : "opacity-35 hover:opacity-75"
-                  }`}
+                  onClick={() => setLightboxIndex(index)}
+                  aria-label={`View photograph: ${item.caption || `Photo ${index + 1}`}`}
+                  style={{
+                    flexGrow: ratio,
+                    flexBasis: 0,
+                    aspectRatio: `${ratio}`,
+                  }}
+                  className="group relative overflow-hidden bg-[#111] text-left focus-visible:outline-1 focus-visible:outline-white/70"
                 >
                   <Image
                     src={item.thumbUrl}
-                    alt={item.caption || `Thumbnail ${idx + 1}`}
+                    alt={item.caption || "Rohith Varadarajan"}
                     fill
-                    sizes="96px"
-                    className="object-cover object-top"
+                    sizes={`${Math.round((ratio / totalRatio) * 100)}vw`}
+                    className="object-cover object-top brightness-[0.95] transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:brightness-100"
                   />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
-      {/* ================================================================
-          FULL-SCREEN DARKROOM PORTAL LIGHTBOX (WITH SWIPE & FILMSTRIP)
-         ================================================================ */}
-      {activeLightbox &&
+                  {/* Quiet hover caption scrim */}
+                  {item.caption && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-12 pb-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <p className="text-xs leading-relaxed text-[#f3f3f1]">
+                        {item.caption}
+                      </p>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Mobile: Clean natural-ratio stack with subtle captions */}
+      <div className="mt-10 space-y-8 md:hidden">
+        {items.map((item, index) => (
+          <figure key={item._id}>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(index)}
+              aria-label={`View photograph: ${item.caption || `Photo ${index + 1}`}`}
+              style={{
+                aspectRatio: `${Math.min(Math.max(item.aspectRatio || 0.75, 0.65), 1.6)}`,
+              }}
+              className="relative block w-full overflow-hidden bg-[#111]"
+            >
+              <Image
+                src={item.thumbUrl}
+                alt={item.caption || "Rohith Varadarajan"}
+                fill
+                sizes="100vw"
+                className="object-cover object-top"
+              />
+            </button>
+
+            {item.caption && (
+              <figcaption className="mt-2.5 text-xs leading-relaxed text-[#8e8e8c]">
+                {item.caption}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+
+      {/* Full-Screen Portal Lightbox with swipe & thumbnail strip */}
+      {activeItem &&
         lightboxIndex !== null &&
         typeof document !== "undefined" &&
         createPortal(
@@ -461,9 +220,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
               className="relative flex max-h-[94vh] w-full max-w-5xl flex-col items-center"
               onClick={(e) => e.stopPropagation()}
               onTouchStart={handleTouchStart}
-              onTouchEnd={(e) =>
-                handleTouchEnd(e, showPrevLightbox, showNextLightbox)
-              }
+              onTouchEnd={handleTouchEnd}
             >
               <div className="mb-4 flex w-full items-center justify-between text-xs text-[#8e8e8c]">
                 <span className="tabular-nums">
@@ -482,9 +239,9 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
               <div className="relative h-[64vh] w-full bg-[#060606] sm:h-[68vh]">
                 <Image
-                  key={activeLightbox._id}
-                  src={activeLightbox.fullUrl}
-                  alt={activeLightbox.caption || "Rohith Varadarajan"}
+                  key={activeItem._id}
+                  src={activeItem.fullUrl}
+                  alt={activeItem.caption || "Rohith Varadarajan"}
                   fill
                   sizes="100vw"
                   className="object-contain"
@@ -494,14 +251,14 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
               <div className="mt-5 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <p className="max-w-2xl text-sm text-[#c6c6c4]">
-                  {activeLightbox.caption || "Rohith Varadarajan"}
+                  {activeItem.caption || "Rohith Varadarajan"}
                 </p>
 
                 {items.length > 1 && (
                   <div className="flex shrink-0 items-center gap-6 text-xs text-[#8e8e8c]">
                     <button
                       type="button"
-                      onClick={showPrevLightbox}
+                      onClick={showPrev}
                       aria-label="Previous photograph"
                       className="transition-colors hover:text-[#f3f3f1]"
                     >
@@ -509,7 +266,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={showNextLightbox}
+                      onClick={showNext}
                       aria-label="Next photograph"
                       className="transition-colors hover:text-[#f3f3f1]"
                     >
@@ -519,7 +276,6 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                 )}
               </div>
 
-              {/* Subtle Lightbox Thumbnail Strip */}
               {items.length > 1 && (
                 <div className="no-scrollbar mt-5 flex max-w-full gap-2 overflow-x-auto pb-1">
                   {items.map((thumb, idx) => {
