@@ -17,7 +17,7 @@ export default function PageWatermark({
 }: PageWatermarkProps) {
   return (
     <div
-      className={`flex flex-col gap-4 border-b border-[var(--hairline-soft)] pb-6 sm:flex-row sm:items-end sm:justify-between ${className}`}
+      className={`flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between ${className}`}
     >
       <div className="max-w-2xl">
         <Tag className="font-serif text-4xl font-light tracking-[-0.015em] text-[#f3f3f1] sm:text-5xl">

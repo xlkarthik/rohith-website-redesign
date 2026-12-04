@@ -17,7 +17,7 @@ export default function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="w-full border-b border-[var(--hairline-soft)] bg-[#0a0a0a]">
+    <header className="w-full bg-[#0a0a0a]">
       <div className="mx-auto flex h-16 max-w-[var(--page-width)] items-center justify-between gap-6 px-[var(--page-gutter)] lg:h-20">
         <Link
           href="/"
@@ -85,7 +85,7 @@ export default function SiteHeader() {
       {isMenuOpen && (
         <nav
           id="mobile-main-navigation"
-          className="border-t border-[var(--hairline-soft)] bg-[#0a0a0a] px-[var(--page-gutter)] py-8 lg:hidden"
+          className="bg-[#0a0a0a] px-[var(--page-gutter)] py-8 lg:hidden"
           aria-label="Mobile navigation"
         >
           <ul className="flex flex-col gap-5">

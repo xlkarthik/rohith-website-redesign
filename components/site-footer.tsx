@@ -4,7 +4,7 @@ export default function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-[var(--hairline-soft)] bg-[#0a0a0a]">
+    <footer className="mt-auto bg-[#0a0a0a]">
       <div className="mx-auto flex max-w-[var(--page-width)] flex-col gap-6 px-[var(--page-gutter)] py-12 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link

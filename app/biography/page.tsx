@@ -73,7 +73,7 @@ export default async function Biography() {
               ))}
             </div>
 
-            <div className="mt-12 flex flex-wrap items-center gap-8 border-t border-[var(--hairline-soft)] pt-8 text-sm">
+            <div className="mt-12 flex flex-wrap items-center gap-8 pt-4 text-sm">
               <Link href="/videos" className="text-link">
                 Watch performances
               </Link>

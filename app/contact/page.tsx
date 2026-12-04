@@ -24,7 +24,7 @@ export default function Contact() {
             <ContactForm />
           </div>
 
-          <aside className="flex flex-col justify-between gap-12 border-t border-[var(--hairline-soft)] pt-10 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+          <aside className="flex flex-col justify-between gap-12 pt-4 lg:col-span-5 lg:pt-0 lg:pl-14">
             <div className="space-y-10">
               <div>
                 <p className="text-xs text-[#7a7a78]">Email</p>
@@ -39,8 +39,8 @@ export default function Contact() {
               <div>
                 <p className="text-xs text-[#7a7a78]">Social</p>
 
-                <ul className="mt-4 divide-y divide-[var(--hairline-soft)] border-t border-[var(--hairline-soft)]">
-                  <li className="py-4">
+                <ul className="mt-4 space-y-2">
+                  <li className="py-2">
                     <a
                       href="https://www.instagram.com/rohithvaradarajan/"
                       target="_blank"
@@ -75,7 +75,7 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="border-t border-[var(--hairline-soft)] pt-6 text-sm">
+            <div className="pt-4 text-sm">
               <Link href="/videos" className="text-link">
                 Watch performances
               </Link>

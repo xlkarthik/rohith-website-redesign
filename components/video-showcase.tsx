@@ -35,7 +35,7 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
   return (
     <div>
       {/* Plain underline filter tabs */}
-      <div className="mb-12 flex flex-wrap items-center gap-7 border-b border-[var(--hairline-soft)]">
+      <div className="mb-12 flex flex-wrap items-center gap-7">
         {tabs.map((tab) => {
           const active = filter === tab.id;
           return (

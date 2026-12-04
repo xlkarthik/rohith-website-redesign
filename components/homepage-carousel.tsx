@@ -89,7 +89,7 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
     >
       {/* Clean single-row tab strip directly above the player (easy 1-tap on mobile & desktop, zero numbering) */}
       {slides.length > 1 && (
-        <div className="mb-8 flex items-center justify-between gap-6 border-b border-[var(--hairline-soft)]">
+        <div className="mb-8 flex items-center justify-between gap-6">
           <div
             ref={tablistRef}
             role="tablist"
@@ -177,7 +177,7 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
 
           {/* Mobile compact Prev / Next bar directly beneath video */}
           {slides.length > 1 && (
-            <div className="mt-4 flex items-center justify-between border-b border-[var(--hairline-soft)] pb-3 text-xs text-[#8e8e8c] sm:hidden">
+            <div className="mt-4 flex items-center justify-between pb-2 text-xs text-[#8e8e8c] sm:hidden">
               <span>
                 {currentSlide.type === "video" ? "Performance" : "Publication"}
               </span>

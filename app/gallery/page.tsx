@@ -53,7 +53,7 @@ export default async function Gallery() {
         <div className="mt-14">
           <GalleryGrid items={items} />
 
-          <div className="mt-20 flex flex-wrap items-center gap-8 border-t border-[var(--hairline-soft)] pt-10 text-sm">
+          <div className="mt-20 flex flex-wrap items-center gap-8 pt-4 text-sm">
             <Link href="/videos" className="text-link">
               Videos
             </Link>

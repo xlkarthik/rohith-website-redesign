@@ -151,7 +151,7 @@ export default async function Home() {
       </section>
 
       {/* Selected Performances */}
-      <section className="border-t border-[var(--hairline-soft)]">
+      <section>
         <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-20 lg:py-28">
           <PageWatermark
             title="Selected Performances"
@@ -171,7 +171,7 @@ export default async function Home() {
 
       {/* Press Feature */}
       {homepage?.featuredPostTitle && (
-        <section className="border-t border-[var(--hairline-soft)]">
+        <section>
           <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-20 lg:py-28">
             <PageWatermark title="In the Press" as="h2" />
 
@@ -233,7 +233,7 @@ export default async function Home() {
       )}
 
       {/* About */}
-      <section className="border-t border-[var(--hairline-soft)]">
+      <section>
         <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-20 lg:py-28">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">

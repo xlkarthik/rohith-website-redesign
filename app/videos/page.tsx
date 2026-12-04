@@ -73,7 +73,7 @@ export default async function Videos() {
         <div className="mt-12">
           <VideoShowcase videos={videos} />
 
-          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-[var(--hairline-soft)] pt-10 text-sm">
+          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 pt-4 text-sm">
             <a
               href="https://www.youtube.com/@RohithVaradarajanOfficial"
               target="_blank"
