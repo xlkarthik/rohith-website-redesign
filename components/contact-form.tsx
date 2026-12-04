@@ -27,7 +27,7 @@ export default function ContactForm() {
   }
 
   const inputClass =
-    "w-full border-b border-[var(--hairline)] bg-transparent px-0 py-3 text-[15px] font-light text-[#f3f3f1] outline-none transition-colors placeholder:text-[#5c5c5a] focus:border-[#f3f3f1]";
+    "w-full border-b border-[var(--hairline)] bg-transparent px-0 py-3 text-[15px] font-light text-[#f3f3f1] outline-none transition-colors placeholder:text-[#5c5c5a] focus:border-[#c69536]";
 
   const labelClass = "block text-xs text-[#8e8e8c]";
 
@@ -94,10 +94,7 @@ export default function ContactForm() {
       </div>
 
       <div className="pt-2">
-        <button
-          type="submit"
-          className="inline-flex items-center border border-white/35 px-7 py-3 text-xs tracking-[0.06em] text-[#f3f3f1] transition-colors duration-200 hover:border-[#f3f3f1] hover:bg-[#f3f3f1] hover:text-[#0a0a0a]"
-        >
+        <button type="submit" className="primary-btn">
           Send message
         </button>
       </div>

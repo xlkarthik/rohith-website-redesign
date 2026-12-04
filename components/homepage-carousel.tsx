@@ -112,7 +112,7 @@ export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
                   onClick={() => selectSlide(index)}
                   className={`relative -mb-px shrink-0 snap-start border-b pb-3.5 text-[13px] whitespace-nowrap transition-colors duration-200 ${
                     isActive
-                      ? "border-[#f3f3f1] text-[#f3f3f1]"
+                      ? "border-[#c69536] text-[#f3f3f1]"
                       : "border-transparent text-[#7a7a78] hover:text-[#f3f3f1]"
                   }`}
                 >

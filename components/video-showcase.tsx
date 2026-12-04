@@ -155,7 +155,7 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
                 onClick={() => handleFilterChange(tab.id)}
                 className={`pb-1.5 text-[13px] transition-colors ${
                   active
-                    ? "border-b border-[#f3f3f1] text-[#f3f3f1]"
+                    ? "border-b border-[#c69536] text-[#f3f3f1]"
                     : "border-b border-transparent text-[#7a7a78] hover:text-[#f3f3f1]"
                 }`}
               >
@@ -333,10 +333,10 @@ export default function VideoShowcase({ videos }: VideoShowcaseProps) {
                     type="button"
                     onClick={() => selectVideo(video, false)}
                     aria-current={isSelected ? "true" : undefined}
-                    className={`group flex w-full items-center gap-4 p-2 text-left transition-all duration-200 ${
+                    className={`group flex w-full items-center gap-4 border-l-2 p-2.5 text-left transition-all duration-200 ${
                       isSelected
-                        ? "bg-white/[0.06]"
-                        : "opacity-65 hover:bg-white/[0.03] hover:opacity-100"
+                        ? "border-[#c69536] bg-[#121213]/90"
+                        : "border-transparent opacity-65 hover:bg-white/[0.03] hover:opacity-100"
                     }`}
                   >
                     <div className="relative aspect-video w-28 shrink-0 overflow-hidden bg-[#111]">

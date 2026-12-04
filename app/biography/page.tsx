@@ -47,7 +47,7 @@ export default async function Biography() {
     : null;
 
   return (
-    <main className="flex-1 bg-[#0a0a0a]">
+    <main className="flex-1">
       <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
         <PageWatermark
           title="Biography"
@@ -59,10 +59,10 @@ export default async function Biography() {
           }
         />
 
-        <div className="mt-14 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
+        <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="bg-[#121213]/85 p-8 sm:p-12 lg:col-span-7">
             {biography?.introduction && (
-              <p className="mb-10 border-l border-white/25 pl-6 font-serif text-2xl font-light leading-[1.45] text-[#f3f3f1] sm:text-[1.75rem]">
+              <p className="mb-10 border-l-2 border-[#c69536] pl-6 font-serif text-2xl font-light leading-[1.45] text-[#f3f3f1] sm:text-[1.75rem]">
                 {biography.introduction}
               </p>
             )}
@@ -104,7 +104,7 @@ export default async function Biography() {
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top brightness-[0.95]"
+                  className="object-cover object-top brightness-[0.9] contrast-[1.08]"
                 />
               </div>
             </div>

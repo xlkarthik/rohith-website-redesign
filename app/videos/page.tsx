@@ -58,7 +58,7 @@ export default async function Videos() {
   });
 
   return (
-    <main className="flex-1 bg-[#0a0a0a]">
+    <main className="flex-1">
       <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
         <PageWatermark
           title="Videos"

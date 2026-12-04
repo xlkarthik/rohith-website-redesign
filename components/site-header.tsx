@@ -17,7 +17,7 @@ export default function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="w-full bg-[#0a0a0a]">
+    <header className="w-full bg-transparent">
       <div className="mx-auto flex h-16 max-w-[var(--page-width)] items-center justify-between gap-6 px-[var(--page-gutter)] lg:h-20">
         <Link
           href="/"
@@ -41,9 +41,9 @@ export default function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`pb-1 text-[13px] font-normal tracking-[0.03em] transition-colors ${
+                    className={`pb-1 text-[13px] font-normal tracking-[0.04em] transition-colors ${
                       isActive
-                        ? "border-b border-[#f3f3f1] text-[#f3f3f1]"
+                        ? "border-b border-[#c69536] text-[#f3f3f1]"
                         : "text-[#8e8e8c] hover:text-[#f3f3f1]"
                     }`}
                   >
@@ -103,7 +103,7 @@ export default function SiteHeader() {
                     onClick={() => setIsMenuOpen(false)}
                     className={`inline-block pb-1 font-serif text-2xl transition-colors ${
                       isActive
-                        ? "border-b border-[#f3f3f1] text-[#f3f3f1]"
+                        ? "border-b border-[#c69536] text-[#f3f3f1]"
                         : "text-[#8e8e8c] hover:text-[#f3f3f1]"
                     }`}
                   >

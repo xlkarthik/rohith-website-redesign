@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <main className="flex-1 bg-[#0a0a0a]">
+    <main className="flex-1">
       <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
         <PageWatermark
           title="Contact"
@@ -19,15 +19,17 @@ export default function Contact() {
           as="h1"
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-20">
-          <div className="lg:col-span-7">
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="bg-[#121213]/90 p-8 sm:p-12 lg:col-span-7">
             <ContactForm />
           </div>
 
-          <aside className="flex flex-col justify-between gap-12 pt-4 lg:col-span-5 lg:pt-0 lg:pl-14">
+          <aside className="flex flex-col justify-between gap-12 bg-[#121213]/65 p-8 sm:p-10 lg:col-span-5">
             <div className="space-y-10">
               <div>
-                <p className="text-xs text-[#7a7a78]">Email</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-[#c69536]">
+                  Email
+                </p>
                 <a
                   href="mailto:rohith.thepianist@gmail.com"
                   className="text-link mt-3 break-all font-serif text-2xl font-light"
@@ -37,7 +39,9 @@ export default function Contact() {
               </div>
 
               <div>
-                <p className="text-xs text-[#7a7a78]">Social</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-[#c69536]">
+                  Social
+                </p>
 
                 <ul className="mt-4 space-y-2">
                   <li className="py-2">
