@@ -1,8 +1,15 @@
-import Image from "next/image";
-import ArrowIcon from "@/components/arrow-icon";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
+import PageWatermark from "@/components/page-watermark";
+import GalleryGrid, { type GalleryItem } from "@/components/gallery-grid";
+
+export const metadata: Metadata = {
+  title: "Gallery",
+  description:
+    "Concert stage photography and portraits from Rohith Varadarajan’s musical journey.",
+};
 
 const galleryQuery = `*[_type == "galleryImage" && defined(image)]
   | order(displayOrder asc, _createdAt desc) {
@@ -11,7 +18,7 @@ const galleryQuery = `*[_type == "galleryImage" && defined(image)]
     caption
   }`;
 
-type GalleryImage = {
+type SanityGalleryImage = {
   _id: string;
   image: {
     asset: {
@@ -22,78 +29,49 @@ type GalleryImage = {
 };
 
 export default async function Gallery() {
-  const images = await client.fetch<GalleryImage[]>(galleryQuery);
+  const rawImages = await client.fetch<SanityGalleryImage[]>(galleryQuery);
+
+  const items: GalleryItem[] = rawImages.map((item) => ({
+    _id: item._id,
+    thumbUrl: urlFor(item.image).width(960).fit("max").auto("format").url(),
+    fullUrl: urlFor(item.image).width(2000).fit("max").auto("format").url(),
+    caption: item.caption,
+  }));
 
   return (
-    <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
-        <p className="mb-6 text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
-          Moments in music
-        </p>
+    <main className="flex-1 bg-black">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-12 pb-24 lg:pt-16 lg:pb-32">
+        <PageWatermark
+          eyebrow="Photo Collection"
+          title="Gallery"
+          as="h1"
+          action={
+            <span className="text-xs font-light uppercase tracking-[0.22em] text-[var(--muted)]">
+              {items.length} Photographs · Click to enlarge
+            </span>
+          }
+        />
 
-        <h1 className="max-w-4xl text-6xl leading-[0.95] tracking-tight md:text-8xl">
-          A closer look
-        </h1>
+        <div className="mt-10">
+          <GalleryGrid items={items} />
 
-        <p className="mt-10 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          A collection of photographs from Rohith Varadarajan’s musical journey.
-        </p>
-      </section>
+          <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-[#1f1f1f] pt-10">
+            <p className="text-base font-light text-[var(--muted)]">
+              Experience Rohith’s performances on stage and in the studio.
+            </p>
 
-      <section>
-        <div className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] py-28 md:py-32">
-          <p className="mb-6 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-            Photo collection
-          </p>
-
-          <h2 className="text-4xl md:text-5xl">
-            Gallery
-          </h2>
-
-          {images.length > 0 ? (
-            <div className="mt-16 grid grid-cols-1 gap-10 sm:grid-cols-2">
-              {images.map((item) => (
-                <figure key={item._id}>
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[var(--surface)]">
-                    <Image
-                      src={urlFor(item.image).width(900).fit("max").auto("format").url()}
-                      alt={item.caption || "Rohith Varadarajan"}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                      className="object-contain"
-                    />
-                  </div>
-
-                  {item.caption && (
-                    <figcaption className="mt-4 text-sm leading-7 text-[var(--muted)]">
-                      {item.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/videos" className="stage-cta text-sm">
+                Watch Videos
+              </Link>
+              <Link
+                href="/biography"
+                className="ghost-btn h-11 px-6 text-xs tracking-[0.16em]"
+              >
+                Read Biography
+              </Link>
             </div>
-          ) : (
-            <div className="mt-16 py-12">
-              <p className="text-sm text-[var(--muted)]">
-                Photographs will be added here.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section>
-        <div className="mx-auto flex max-w-[var(--page-width)] flex-wrap items-center justify-between gap-6 px-[var(--page-gutter)] py-12">
-          <p className="text-sm text-[var(--muted)]">
-            Discover Rohith’s performances.
-          </p>
-
-          <Link
-            href="/videos"
-            className="pb-2 text-sm transition-colors hover:text-[var(--accent)]"
-          >
-            Watch videos <ArrowIcon />
-          </Link>
+          </div>
         </div>
       </section>
     </main>

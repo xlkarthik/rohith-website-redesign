@@ -1,13 +1,10 @@
 "use client";
 
-import ArrowIcon from "@/components/arrow-icon";
-import YouTubePlayer from "@/components/youtube-player";
-
-
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import YouTubePlayer from "@/components/youtube-player";
+import FormattedDescription from "@/components/formatted-description";
 
-// Defines the content required to display each carousel slide.
 export type CarouselSlide = {
   _id: string;
   displayOrder?: number;
@@ -24,154 +21,217 @@ type HomepageCarouselProps = {
   slides: CarouselSlide[];
 };
 
-export default function HomepageCarousel({
-  slides,
-}: HomepageCarouselProps) {
-  // Tracks which slide is currently visible.
+export default function HomepageCarousel({ slides }: HomepageCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Automatically advances the carousel every three seconds.
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, 6000);
+    }, 8000);
 
     return () => window.clearInterval(intervalId);
   }, [slides.length, isPaused]);
 
-  // Stop rendering the carousel if Sanity has no selected content.
   if (slides.length === 0) {
     return null;
   }
 
   const currentSlide = slides[activeIndex];
+  const cleanTitle = currentSlide.title.trim().replace(/\.$/, "");
 
-  // Move to the previous slide, wrapping around at the beginning.
   function showPreviousSlide() {
-    setActiveIndex((current) =>
-      (current - 1 + slides.length) % slides.length
-    );
+    setActiveIndex((current) => (current - 1 + slides.length) % slides.length);
   }
 
-  // Move to the next slide, wrapping around at the end.
   function showNextSlide() {
     setActiveIndex((current) => (current + 1) % slides.length);
   }
 
   return (
-    <div className="mt-10">
-      {/* Displays the currently selected video or publication. */}
-      <div className="overflow-hidden bg-[var(--surface)]">
-        {currentSlide.type === "video" && currentSlide.embedUrl ? (
-          <div className="aspect-video">
-            <YouTubePlayer
-              embedUrl={currentSlide.embedUrl}
-              onPlaybackStart={() => setIsPaused(true)}
-            />
+    <div
+      className="relative"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* Main architectural stage block */}
+      <div className="relative bg-[#121212] border border-[#1f1f1f]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.95fr]">
+          {/* Media Stage */}
+          <div className="relative bg-black">
+            {currentSlide.type === "video" && currentSlide.embedUrl ? (
+              <div className="aspect-video w-full">
+                <YouTubePlayer
+                  embedUrl={currentSlide.embedUrl}
+                  onPlaybackStart={() => setIsPaused(true)}
+                />
+              </div>
+            ) : currentSlide.type === "publication" && currentSlide.imageUrl ? (
+              <a
+                href={currentSlide.href || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block aspect-video w-full overflow-hidden bg-[#0a0a0a]"
+                aria-label={`Read ${cleanTitle}`}
+              >
+                <Image
+                  src={currentSlide.imageUrl}
+                  alt={currentSlide.imageAlt || cleanTitle}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 820px"
+                  className="object-contain p-4 transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
+              </a>
+            ) : (
+              <div className="flex aspect-video items-center justify-center">
+                <p className="text-sm uppercase tracking-[0.2em] text-[var(--muted)]">
+                  Content coming soon
+                </p>
+              </div>
+            )}
           </div>
-        ) : currentSlide.type === "publication" && currentSlide.imageUrl ? (
-          <a
-            href={currentSlide.href || undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block"
-            aria-label={`Read ${currentSlide.title.replace(/\.$/, "")}`}
+
+          {/* Editorial Programme Notes */}
+          <div
+            className="flex flex-col justify-between p-7 sm:p-10 lg:p-12"
+            aria-live="polite"
           >
-            {/* The publication image links directly to its external page. */}
-            <div className="relative aspect-video">
-              <Image
-                src={currentSlide.imageUrl}
-                alt={currentSlide.imageAlt || currentSlide.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 1200px"
-                className="object-contain transition-opacity group-hover:opacity-90"
-              />
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <p
+                  className="text-lg italic text-[var(--accent)]"
+                  style={{ fontFamily: "var(--font-serif-accent), serif" }}
+                >
+                  {currentSlide.type === "video"
+                    ? "Selected Performance"
+                    : "Featured Press"}
+                </p>
+
+                <span className="text-xs font-light tabular-nums tracking-[0.2em] text-[var(--dim)]">
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(slides.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              <h3 className="mt-4 text-2xl font-normal uppercase leading-[1.15] tracking-[0.02em] text-white sm:text-3xl">
+                {cleanTitle}
+              </h3>
+
+              <div className="mt-5">
+                <FormattedDescription
+                  text={currentSlide.description}
+                  compact
+                />
+              </div>
             </div>
-          </a>
-        ) : (
-          <div className="flex aspect-video items-center justify-center">
-            <p className="text-sm text-[var(--muted)]">
-              Content will be available soon.
-            </p>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#242424] pt-6">
+              {currentSlide.type === "publication" && currentSlide.href ? (
+                <a
+                  href={currentSlide.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="stage-cta text-sm"
+                >
+                  Read Publication
+                </a>
+              ) : (
+                <span className="text-xs font-light uppercase tracking-[0.2em] text-[var(--dim)]">
+                  Press play to listen
+                </span>
+              )}
+
+              {slides.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={showPreviousSlide}
+                    aria-label="Previous featured item"
+                    className="flex h-11 w-11 items-center justify-center border border-[#262626] bg-black text-[var(--muted)] transition-colors duration-300 hover:border-white hover:bg-[#1a1a1a] hover:text-white"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M10.5 3.5 6 8l4.5 4.5" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={showNextSlide}
+                    aria-label="Next featured item"
+                    className="flex h-11 w-11 items-center justify-center border border-[#262626] bg-black text-[var(--muted)] transition-colors duration-300 hover:border-white hover:bg-[#1a1a1a] hover:text-white"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    >
+                      <path d="M5.5 3.5 10 8l-4.5 4.5" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Displays the title and description of the active slide. */}
-      <div className="mt-6" aria-live="polite">
-        <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-          {currentSlide.type === "video" ? "Performance" : "Featured publication"}
-        </p>
-
-        <h3 className="mt-3 text-2xl md:text-3xl">
-          {currentSlide.title.replace(/\.$/, "")}
-        </h3>
-
-        {currentSlide.description && (
-          <p className="mt-3 max-w-2xl leading-7 text-[var(--muted)]">
-            {currentSlide.description}
-          </p>
-        )}
-
-        {/* Provides a visible link to the publication outside its image. */}
-        {currentSlide.type === "publication" && currentSlide.href && (
-          <a
-            href={currentSlide.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-block border-b border-[var(--foreground)] pb-2 text-sm hover:text-[var(--accent)]"
-          >
-            Read publication <ArrowIcon />
-          </a>
-        )}
-      </div>
-
-      {/* Carousel navigation controls and slide indicators. */}
+      {/* Programme Index Strip — direct jump to any featured video or publication */}
       {slides.length > 1 && (
-        <div className="mt-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={showPreviousSlide}
-              aria-label="Previous slide"
-              className="border border-[var(--border)] px-4 py-2 text-lg transition-colors hover:border-[var(--accent)]"
-            >
-              <ArrowIcon direction="left" />
-            </button>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {slides.map((slide, index) => {
+            const isActive = index === activeIndex;
+            const titleShort = slide.title.trim().replace(/\.$/, "");
 
-            <button
-              type="button"
-              onClick={showNextSlide}
-              aria-label="Next slide"
-              className="border border-[var(--border)] px-4 py-2 text-lg transition-colors hover:border-[var(--accent)]"
-            >
-              <ArrowIcon direction="right" />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {slides.map((slide, index) => (
+            return (
               <button
                 key={slide._id}
                 type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-label={`Go to slide ${index + 1}`}
-                aria-current={activeIndex === index ? "true" : undefined}
-                className={`h-2 w-2 rounded-full transition-colors ${
-                  activeIndex === index
-                    ? "bg-[var(--accent)]"
-                    : "bg-[var(--muted)] opacity-40"
+                onClick={() => {
+                  setActiveIndex(index);
+                  setIsPaused(true);
+                }}
+                aria-current={isActive ? "true" : undefined}
+                className={`group flex flex-col items-start border px-5 py-4 text-left transition-all duration-300 ${
+                  isActive
+                    ? "border-[var(--accent)] bg-[#141414]"
+                    : "border-[#1c1c1c] bg-[#0a0a0a] hover:border-[#333] hover:bg-[#121212]"
                 }`}
-              />
-            ))}
-          </div>
-
-          <p className="text-xs tabular-nums text-[var(--muted)]">
-            {activeIndex + 1} / {slides.length}
-          </p>
+              >
+                <div className="flex w-full items-center justify-between text-[11px] uppercase tracking-[0.2em]">
+                  <span
+                    className={
+                      isActive ? "text-[var(--accent)]" : "text-[var(--dim)]"
+                    }
+                  >
+                    {String(index + 1).padStart(2, "0")} ·{" "}
+                    {slide.type === "video" ? "Video" : "Press"}
+                  </span>
+                </div>
+                <span
+                  className={`mt-2 line-clamp-1 text-sm font-normal tracking-[0.02em] transition-colors ${
+                    isActive
+                      ? "text-white"
+                      : "text-[var(--muted)] group-hover:text-white"
+                  }`}
+                >
+                  {titleShort}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
