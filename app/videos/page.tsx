@@ -18,16 +18,16 @@ const allVideosQuery = `*[_type == "video"]
     featuredOnHomepage
   }`;
 
-function getYouTubeEmbedUrl(url: string) {
+function getYouTubeVideoId(url: string): string | null {
   try {
     const parsedUrl = new URL(url);
-    const videoId =
+    return (
       parsedUrl.searchParams.get("v") ||
       (parsedUrl.hostname === "youtu.be"
         ? parsedUrl.pathname.slice(1).split("/")[0]
-        : parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]);
-
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+        : parsedUrl.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]) ||
+      null
+    );
   } catch {
     return null;
   }
@@ -44,13 +44,18 @@ type SanityVideo = {
 export default async function Videos() {
   const rawVideos = await client.fetch<SanityVideo[]>(allVideosQuery);
 
-  const videos: VideoEntry[] = rawVideos.map((video) => ({
-    _id: video._id,
-    title: video.title,
-    embedUrl: getYouTubeEmbedUrl(video.youtubeUrl),
-    description: video.description,
-    featuredOnHomepage: video.featuredOnHomepage,
-  }));
+  const videos: VideoEntry[] = rawVideos.map((video) => {
+    const videoId = getYouTubeVideoId(video.youtubeUrl);
+    return {
+      _id: video._id,
+      title: video.title,
+      videoId,
+      embedUrl: videoId ? `https://www.youtube.com/embed/${videoId}` : null,
+      youtubeUrl: video.youtubeUrl,
+      description: video.description,
+      featuredOnHomepage: video.featuredOnHomepage,
+    };
+  });
 
   return (
     <main className="flex-1 bg-[#0a0a0a]">
@@ -70,7 +75,7 @@ export default async function Videos() {
           }
         />
 
-        <div className="mt-12">
+        <div className="mt-10">
           <VideoShowcase videos={videos} />
 
           <div className="mt-20 flex flex-wrap items-center justify-between gap-6 pt-4 text-sm">
