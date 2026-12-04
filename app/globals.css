@@ -3,33 +3,22 @@
 :root {
   color-scheme: dark;
 
-  --background: #000000;
-  --foreground: #ffffff;
-  --surface: #121212;
-  --surface-elevated: #1c1c1c;
-  --watermark: #1f1f1f;
-  --quote: #cccccc;
-  --muted: #999999;
-  --dim: #5b5b5b;
-  --accent: #c69536;
-  --border: #262626;
-  --border-strong: #333333;
+  --background: #0a0a0a;
+  --foreground: #f3f3f1;
+  --muted: #9a9a98;
+  --dim: #666664;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-soft: rgba(255, 255, 255, 0.08);
 
-  --font-display: var(--font-oswald);
-  --font-body: var(--font-oswald);
-  --font-serif-quote: var(--font-cormorant);
-  --font-serif-accent: var(--font-playfair);
-
-  --page-width: 1424px;
-  --page-gutter: clamp(1rem, 4vw, 3.5rem);
+  --page-width: 1180px;
+  --page-gutter: clamp(1.25rem, 5vw, 3.25rem);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-oswald);
+  --font-sans: var(--font-inter);
   --font-serif: var(--font-cormorant);
-  --font-accent: var(--font-playfair);
 }
 
 @layer base {
@@ -47,12 +36,12 @@
   body {
     min-height: 100vh;
     margin: 0;
-    background: var(--background);
-    color: var(--muted);
-    font-family: var(--font-body), sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), system-ui, sans-serif;
     font-weight: 300;
-    font-size: 17px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.75;
     overflow-x: clip;
   }
 
@@ -60,7 +49,7 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--font-cormorant), Georgia, serif;
     font-weight: 400;
     line-height: 1.1;
     color: var(--foreground);
@@ -78,7 +67,6 @@
   }
 
   button {
-    color: inherit;
     cursor: pointer;
   }
 
@@ -90,175 +78,77 @@
 }
 
 ::selection {
-  background: var(--accent);
-  color: #000000;
+  background: #f3f3f1;
+  color: #0a0a0a;
 }
 
-/* Signature Lukinoff-inspired shrinking center underline link */
-.nav-link-shrink {
-  position: relative;
-  display: inline-block;
-  color: var(--muted);
-  transition: color 300ms ease;
-}
-
-.nav-link-shrink::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 1px;
-  margin: 5px auto 0;
-  background-color: var(--muted);
-  transition: width 300ms ease, background-color 300ms ease;
-}
-
-.nav-link-shrink:hover {
-  color: var(--foreground);
-}
-
-.nav-link-shrink:hover::after {
-  width: 0;
-  background-color: var(--foreground);
-}
-
-.nav-link-shrink[data-active="true"] {
-  color: var(--foreground);
-}
-
-.nav-link-shrink[data-active="true"]::after {
-  width: 0;
-  opacity: 0;
-}
-
-/* Editorial inline link with shrinking underline */
-.editorial-link {
-  position: relative;
-  display: inline-block;
-  color: var(--foreground);
-  transition: color 300ms ease;
-}
-
-.editorial-link::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 1px;
-  margin: 3px auto 0;
-  background-color: var(--accent);
-  transition: width 300ms ease;
-}
-
-.editorial-link:hover {
-  color: var(--accent);
-}
-
-.editorial-link:hover::after {
-  width: 0;
-}
-
-/* High-contrast sharp white concert CTA (Lukinoff hero button idiom) */
-.stage-cta {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background-color: #ffffff;
-  color: #000000;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.65rem 1.35rem 0.55rem;
-  transition:
-    background-color 350ms ease,
-    color 350ms ease;
-}
-
-.stage-cta::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 2px;
-  margin-top: 4px;
-  background-color: #000000;
-  transition: width 450ms ease-in-out, background-color 350ms ease;
-}
-
-.stage-cta:hover {
-  background-color: #282828;
-  color: #ffffff;
-}
-
-.stage-cta:hover::after {
-  width: 0;
-  background-color: #ffffff;
-}
-
-/* Sharp inverted ghost button (Lukinoff presskit / view-more idiom) */
-.ghost-btn {
+/* Simple, honest monochrome underline link */
+.text-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid #999999;
-  background-color: transparent;
-  color: #cccccc;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  gap: 0.45rem;
+  color: var(--foreground);
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
-    border-color 300ms ease;
+    opacity 200ms ease,
+    border-color 200ms ease;
 }
 
-.ghost-btn:hover {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #000000;
+.text-link:hover {
+  border-bottom-color: #ffffff;
+  opacity: 0.85;
 }
 
-/* Monumental architectural watermark heading (#1f1f1f) */
-.watermark-title {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--watermark);
-  line-height: 0.94;
-  letter-spacing: 0.015em;
-  user-select: none;
+/* Subtle bottom & left edge softening for hero portrait (no heavy oval halo) */
+.photo-blend-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: #0a0a0a;
 }
 
-/* Vertical hero display stretch matching Lukinoff concert poster proportion */
-.hero-performer-name {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--accent);
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  transform: scaleY(1.14);
-  transform-origin: left top;
+.photo-blend-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to right,
+      #0a0a0a 0%,
+      rgba(10, 10, 10, 0.35) 10%,
+      transparent 24%
+    ),
+    linear-gradient(
+      to top,
+      #0a0a0a 0%,
+      rgba(10, 10, 10, 0.35) 10%,
+      transparent 24%
+    );
 }
 
-/* Subtle architectural equaliser bars for header musical signature */
-@keyframes eq-bar {
-  0% {
-    transform: scaleY(0.25);
-  }
-  100% {
-    transform: scaleY(1);
-  }
+/* Whisper-subtle grounding fade for portraits and gallery photographs */
+.photo-blend-soft {
+  position: relative;
+  overflow: hidden;
+  background-color: #0a0a0a;
 }
 
-.eq-bar {
-  transform-origin: bottom;
-  animation: eq-bar 1.8s ease-in-out infinite alternate;
+.photo-blend-soft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.55) 0%,
+    rgba(10, 10, 10, 0.14) 10%,
+    transparent 24%
+  );
+  box-shadow: inset 0 0 18px 2px rgba(10, 10, 10, 0.45);
 }
 
-/* Hide scrollbars cleanly on touch-scrollable mobile pill bars */
+/* Hide scrollbars cleanly on touch-scrollable tab strips */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

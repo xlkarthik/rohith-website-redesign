@@ -9,7 +9,6 @@ export type GalleryItem = {
   thumbUrl: string;
   fullUrl: string;
   caption?: string | null;
-  aspectRatio?: number;
 };
 
 type GalleryGridProps = {
@@ -50,11 +49,9 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
   if (items.length === 0) {
     return (
-      <div className="bg-[#121212] p-12 text-center">
-        <p className="text-base font-light text-[var(--muted)]">
-          Photographs will be added here soon.
-        </p>
-      </div>
+      <p className="py-12 text-sm text-[#8e8e8c]">
+        Photographs will be added here soon.
+      </p>
     );
   }
 
@@ -62,39 +59,26 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, index) => (
-          <figure
-            key={item._id}
-            className="group flex flex-col border border-[#1f1f1f] bg-[#121212]"
-          >
+          <figure key={item._id} className="group">
             <button
               type="button"
               onClick={() => setLightboxIndex(index)}
               aria-label={`View photograph: ${item.caption || `Image ${index + 1}`}`}
-              className="relative aspect-[4/5] w-full overflow-hidden bg-[#0a0a0a] text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              className="photo-blend-soft block aspect-[4/5] w-full focus-visible:outline-1 focus-visible:outline-white/50"
             >
               <Image
                 src={item.thumbUrl}
                 alt={item.caption || "Rohith Varadarajan"}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                className="object-cover object-top brightness-[0.96] transition-all duration-700 ease-out group-hover:scale-[1.02] group-hover:brightness-100"
               />
-              {/* Lukinoff-inspired slate/noir hover veil */}
-              <div className="absolute inset-0 bg-[#263238]/0 transition-colors duration-500 group-hover:bg-[#263238]/45" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/85 via-black/30 to-transparent p-5 opacity-0 transition-opacity duration-400 group-hover:opacity-100">
-                <span className="text-xs uppercase tracking-[0.2em] text-white">
-                  View Full Frame
-                </span>
-                <span className="text-xs tabular-nums tracking-[0.18em] text-[var(--accent)]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
             </button>
 
             {item.caption && (
-              <figcaption className="border-t border-[#1e1e1e] px-5 py-4 text-sm font-light leading-relaxed text-[var(--muted)]">
+              <figcaption className="mt-3 text-sm leading-relaxed text-[#8e8e8c]">
                 {item.caption}
               </figcaption>
             )}
@@ -102,7 +86,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
         ))}
       </div>
 
-      {/* Fullscreen Lightbox rendered into document.body via Portal so it always sits above SiteHeader */}
+      {/* Pure Monochrome Darkroom Portal Lightbox */}
       {activeItem &&
         lightboxIndex !== null &&
         typeof document !== "undefined" &&
@@ -111,32 +95,29 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Photograph viewer"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm sm:p-10"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060606]/96 p-5 backdrop-blur-sm sm:p-10"
             onClick={closeLightbox}
           >
             <div
               className="relative flex max-h-[92vh] w-full max-w-5xl flex-col items-center"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Top bar */}
-              <div className="mb-4 flex w-full items-center justify-between">
-                <span className="text-xs font-light tabular-nums tracking-[0.22em] text-[var(--muted)]">
-                  {String(lightboxIndex + 1).padStart(2, "0")} /{" "}
-                  {String(items.length).padStart(2, "0")}
+              <div className="mb-4 flex w-full items-center justify-between text-xs text-[#8e8e8c]">
+                <span>
+                  {lightboxIndex + 1} of {items.length}
                 </span>
 
                 <button
                   type="button"
                   onClick={closeLightbox}
                   aria-label="Close photograph viewer"
-                  className="ghost-btn h-10 px-4 text-xs"
+                  className="transition-colors hover:text-[#f3f3f1]"
                 >
-                  Close
+                  Close ×
                 </button>
               </div>
 
-              {/* Image stage */}
-              <div className="relative h-[68vh] w-full bg-[#0a0a0a]">
+              <div className="relative h-[70vh] w-full bg-[#0a0a0a]">
                 <Image
                   src={activeItem.fullUrl}
                   alt={activeItem.caption || "Rohith Varadarajan"}
@@ -147,47 +128,28 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                 />
               </div>
 
-              {/* Caption & arrows */}
               <div className="mt-5 flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <p className="max-w-2xl font-serif text-lg italic text-[#d4d4d4]">
+                <p className="max-w-2xl text-sm text-[#c6c6c4]">
                   {activeItem.caption || "Rohith Varadarajan"}
                 </p>
 
                 {items.length > 1 && (
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-6 text-xs text-[#8e8e8c]">
                     <button
                       type="button"
                       onClick={showPrev}
                       aria-label="Previous photograph"
-                      className="flex h-11 w-11 items-center justify-center border border-[#333] bg-black text-[var(--muted)] transition-colors hover:border-white hover:bg-white hover:text-black"
+                      className="transition-colors hover:text-[#f3f3f1]"
                     >
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 16 16"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <path d="M10.5 3.5 6 8l4.5 4.5" />
-                      </svg>
+                      Prev
                     </button>
                     <button
                       type="button"
                       onClick={showNext}
                       aria-label="Next photograph"
-                      className="flex h-11 w-11 items-center justify-center border border-[#333] bg-black text-[var(--muted)] transition-colors hover:border-white hover:bg-white hover:text-black"
+                      className="transition-colors hover:text-[#f3f3f1]"
                     >
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 16 16"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <path d="M5.5 3.5 10 8l-4.5 4.5" />
-                      </svg>
+                      Next
                     </button>
                   </div>
                 )}

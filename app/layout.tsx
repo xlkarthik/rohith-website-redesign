@@ -1,49 +1,38 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  Oswald,
-  Playfair_Display,
-} from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import "./globals.css";
 
-const oswald = Oswald({
-  variable: "--font-oswald",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
-
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"],
+  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Rohith Varadarajan | Pianist & Composer",
+    default: "Rohith Varadarajan",
     template: "%s | Rohith Varadarajan",
   },
   description:
-    "Official website of Rohith Varadarajan — pianist and composer performing classical, jazz and contemporary repertoire.",
+    "Official website of pianist and composer Rohith Varadarajan.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${oswald.variable} ${cormorant.variable} ${playfair.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full w-full flex-col overflow-x-clip bg-black text-white">
+      <body className="flex min-h-full w-full flex-col overflow-x-clip bg-[#0a0a0a] text-[#f3f3f1]">
         <SiteHeader />
         {children}
         <SiteFooter />

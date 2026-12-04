@@ -7,8 +7,7 @@ import GalleryGrid, { type GalleryItem } from "@/components/gallery-grid";
 
 export const metadata: Metadata = {
   title: "Gallery",
-  description:
-    "Concert stage photography and portraits from Rohith Varadarajan’s musical journey.",
+  description: "Photographs of pianist and composer Rohith Varadarajan.",
 };
 
 const galleryQuery = `*[_type == "galleryImage" && defined(image)]
@@ -39,38 +38,31 @@ export default async function Gallery() {
   }));
 
   return (
-    <main className="flex-1 bg-black">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-12 pb-24 lg:pt-16 lg:pb-32">
+    <main className="flex-1 bg-[#0a0a0a]">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
         <PageWatermark
-          eyebrow="Photo Collection"
           title="Gallery"
           as="h1"
           action={
-            <span className="text-xs font-light uppercase tracking-[0.22em] text-[var(--muted)]">
-              {items.length} Photographs · Click to enlarge
+            <span className="text-xs text-[#7a7a78]">
+              Click any photo to enlarge
             </span>
           }
         />
 
-        <div className="mt-10">
+        <div className="mt-14">
           <GalleryGrid items={items} />
 
-          <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-[#1f1f1f] pt-10">
-            <p className="text-base font-light text-[var(--muted)]">
-              Experience Rohith’s performances on stage and in the studio.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/videos" className="stage-cta text-sm">
-                Watch Videos
-              </Link>
-              <Link
-                href="/biography"
-                className="ghost-btn h-11 px-6 text-xs tracking-[0.16em]"
-              >
-                Read Biography
-              </Link>
-            </div>
+          <div className="mt-20 flex flex-wrap items-center gap-8 border-t border-[var(--hairline-soft)] pt-10 text-sm">
+            <Link href="/videos" className="text-link">
+              Videos
+            </Link>
+            <Link
+              href="/biography"
+              className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
+            >
+              Biography
+            </Link>
           </div>
         </div>
       </section>

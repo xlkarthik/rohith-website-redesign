@@ -6,132 +6,78 @@ import PageWatermark from "@/components/page-watermark";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Rohith Varadarajan for concert engagements, collaborations and musical enquiries.",
+    "Contact Rohith Varadarajan for concert bookings, collaborations, or enquiries.",
 };
 
 export default function Contact() {
   return (
-    <main className="flex-1 bg-black">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-12 pb-24 lg:pt-16 lg:pb-32">
-        <PageWatermark eyebrow="Get in Touch" title="Contact" as="h1" />
+    <main className="flex-1 bg-[#0a0a0a]">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
+        <PageWatermark
+          title="Contact"
+          subtitle="For bookings, collaborations, or general enquiries."
+          as="h1"
+        />
 
-        <div className="mt-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="border border-[#1f1f1f] bg-[#121212] p-8 sm:p-12 lg:col-span-7">
-            <p className="mb-10 border-l-2 border-[var(--accent)] pl-5 font-serif text-xl italic leading-relaxed text-[#dedede] sm:text-2xl">
-              For performance engagements, collaborations and professional
-              enquiries, please complete the form below.
-            </p>
-
+        <div className="mt-14 grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-20">
+          <div className="lg:col-span-7">
             <ContactForm />
           </div>
 
-          <aside className="flex flex-col justify-between gap-10 border border-[#1f1f1f] bg-[#121212] p-8 sm:p-10 lg:col-span-5">
-            <div>
-              <p
-                className="text-xl italic text-[var(--accent)]"
-                style={{ fontFamily: "var(--font-serif-accent), serif" }}
-              >
-                Direct Correspondence
-              </p>
-
-              <p className="mt-4 text-base font-light leading-relaxed text-[var(--muted)]">
-                Prefer to write directly? Send an email regarding concert
-                bookings, press features, or artistic collaborations.
-              </p>
-
-              <div className="mt-6">
-                <span className="block text-xs font-light uppercase tracking-[0.22em] text-[var(--dim)]">
-                  Email
-                </span>
+          <aside className="flex flex-col justify-between gap-12 border-t border-[var(--hairline-soft)] pt-10 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+            <div className="space-y-10">
+              <div>
+                <p className="text-xs text-[#7a7a78]">Email</p>
                 <a
                   href="mailto:rohith.thepianist@gmail.com"
-                  className="editorial-link mt-2 text-lg font-normal tracking-[0.02em] text-white sm:text-xl"
+                  className="text-link mt-3 break-all font-serif text-2xl font-light"
                 >
                   rohith.thepianist@gmail.com
                 </a>
               </div>
 
-              <div className="mt-10 border-t border-[#222] pt-8">
-                <span className="block text-xs font-light uppercase tracking-[0.22em] text-[var(--dim)]">
-                  Follow
-                </span>
+              <div>
+                <p className="text-xs text-[#7a7a78]">Social</p>
 
-                <div className="mt-5 space-y-4">
-                  <a
-                    href="https://www.instagram.com/rohithvaradarajan/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex flex-wrap items-center justify-between gap-2 border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
-                  >
-                    <span className="flex items-center gap-3">
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        className="h-5 w-5 shrink-0 text-[var(--accent)]"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <rect x="3" y="3" width="18" height="18" rx="4" />
-                        <circle cx="12" cy="12" r="4" />
-                        <circle
-                          cx="17.5"
-                          cy="6.5"
-                          r="0.8"
-                          fill="currentColor"
-                          stroke="none"
-                        />
-                      </svg>
-                      <span className="text-base font-light uppercase tracking-[0.12em] text-white">
+                <ul className="mt-4 divide-y divide-[var(--hairline-soft)] border-t border-[var(--hairline-soft)]">
+                  <li className="py-4">
+                    <a
+                      href="https://www.instagram.com/rohithvaradarajan/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <span className="font-serif text-xl text-[#f3f3f1] transition-opacity group-hover:opacity-75">
                         Instagram
                       </span>
-                    </span>
-                    <span className="text-xs font-light text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                      @rohithvaradarajan
-                    </span>
-                  </a>
+                      <span className="text-xs text-[#7a7a78] transition-colors group-hover:text-[#f3f3f1]">
+                        @rohithvaradarajan
+                      </span>
+                    </a>
+                  </li>
 
-                  <a
-                    href="https://www.youtube.com/@RohithVaradarajanOfficial"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex flex-wrap items-center justify-between gap-2 border border-[#262626] bg-[#0c0c0c] px-5 py-4 transition-colors duration-300 hover:border-[var(--accent)]"
-                  >
-                    <span className="flex items-center gap-3">
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        className="h-5 w-5 shrink-0 text-[var(--accent)]"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      >
-                        <rect x="2.5" y="5" width="19" height="14" rx="3.5" />
-                        <path
-                          d="m10 9 5 3-5 3z"
-                          fill="currentColor"
-                          stroke="none"
-                        />
-                      </svg>
-                      <span className="text-base font-light uppercase tracking-[0.12em] text-white">
+                  <li className="py-4">
+                    <a
+                      href="https://www.youtube.com/@RohithVaradarajanOfficial"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <span className="font-serif text-xl text-[#f3f3f1] transition-opacity group-hover:opacity-75">
                         YouTube
                       </span>
-                    </span>
-                    <span className="text-xs font-light text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
-                      Official Channel
-                    </span>
-                  </a>
-                </div>
+                      <span className="text-xs text-[#7a7a78] transition-colors group-hover:text-[#f3f3f1]">
+                        RohithVaradarajanOfficial
+                      </span>
+                    </a>
+                  </li>
+                </ul>
               </div>
             </div>
 
-            <div className="border-t border-[#222] pt-6">
-              <Link
-                href="/videos"
-                className="ghost-btn h-11 w-full text-xs tracking-[0.16em]"
-              >
-                Explore Performances
+            <div className="border-t border-[var(--hairline-soft)] pt-6 text-sm">
+              <Link href="/videos" className="text-link">
+                Watch performances
               </Link>
             </div>
           </aside>

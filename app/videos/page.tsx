@@ -6,8 +6,7 @@ import VideoShowcase, { type VideoEntry } from "@/components/video-showcase";
 
 export const metadata: Metadata = {
   title: "Videos",
-  description:
-    "Watch piano performances, recitals, original compositions and arrangements by Rohith Varadarajan.",
+  description: "Piano performances and recordings by Rohith Varadarajan.",
 };
 
 const allVideosQuery = `*[_type == "video"]
@@ -54,10 +53,9 @@ export default async function Videos() {
   }));
 
   return (
-    <main className="flex-1 bg-black">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-12 pb-24 lg:pt-16 lg:pb-32">
+    <main className="flex-1 bg-[#0a0a0a]">
+      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
         <PageWatermark
-          eyebrow="Watch & Listen"
           title="Videos"
           as="h1"
           action={
@@ -65,34 +63,31 @@ export default async function Videos() {
               href="https://www.youtube.com/@RohithVaradarajanOfficial"
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link text-sm font-light uppercase tracking-[0.18em]"
+              className="text-link text-sm"
             >
-              YouTube Channel
+              YouTube channel
             </a>
           }
         />
 
-        <div className="mt-10">
+        <div className="mt-12">
           <VideoShowcase videos={videos} />
 
-          <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[#1f1f1f] pt-10 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-baseline gap-2 text-lg font-light text-[#a3a3a3] sm:text-xl">
-              <span>More performances on</span>
-              <a
-                href="https://www.youtube.com/@RohithVaradarajanOfficial"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="editorial-link font-normal text-white"
-              >
-                YouTube channel
-              </a>
-            </div>
+          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-[var(--hairline-soft)] pt-10 text-sm">
+            <a
+              href="https://www.youtube.com/@RohithVaradarajanOfficial"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              More on YouTube
+            </a>
 
             <Link
               href="/biography"
-              className="ghost-btn h-11 px-6 text-xs tracking-[0.16em]"
+              className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
             >
-              Read Biography
+              Biography
             </Link>
           </div>
         </div>
