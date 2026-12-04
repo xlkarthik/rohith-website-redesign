@@ -256,6 +256,16 @@ img {
   animation: eq-bar 1.8s ease-in-out infinite alternate;
 }
 
+/* Hide scrollbars cleanly on touch-scrollable mobile pill bars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
