@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
-import PageWatermark from "@/components/page-watermark";
+import Depth from "@/components/depth";
+import PageTitle from "@/components/page-title";
 
 export const metadata: Metadata = {
   title: "Biography",
@@ -47,68 +48,56 @@ export default async function Biography() {
     : null;
 
   return (
-    <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
-        <PageWatermark
-          title="Biography"
-          as="h1"
-          action={
-            <Link href="/videos" className="text-link text-sm">
-              Videos
-            </Link>
-          }
-        />
+    <main className="flex flex-1 flex-col">
+      <PageTitle title="Biography" />
 
-        <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="bg-[#121213]/85 p-8 sm:p-12 lg:col-span-7">
+      <section className="tone-ivory flex-1">
+        <div className="wrap grid grid-cols-1 gap-x-16 gap-y-12 py-14 lg:grid-cols-12 lg:py-24">
+          {artistImageUrl && (
+            <div className="lg:col-span-5">
+              <Depth className="tilt lg:sticky lg:top-12">
+                <div className="tilt-body tilt-shadow relative mx-auto aspect-[4/5] w-full max-w-[520px]">
+                  <Image
+                    src={artistImageUrl}
+                    alt={
+                      biography?.artistImageAlt ||
+                      "Rohith Varadarajan, pianist and composer"
+                    }
+                    fill
+                    preload
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </Depth>
+            </div>
+          )}
+
+          <div className={artistImageUrl ? "lg:col-span-7" : "lg:col-span-12"}>
             {biography?.introduction && (
-              <p className="mb-10 border-l-2 border-[#c69536] pl-6 font-serif text-2xl font-light leading-[1.45] text-[#f3f3f1] sm:text-[1.75rem]">
+              <p className="max-w-[30ch] text-[clamp(1.65rem,2.7vw,2.4rem)] leading-[1.2] tracking-[-0.01em] italic">
                 {biography.introduction}
               </p>
             )}
 
-            <div className="max-w-[62ch] space-y-6 text-[15.5px] leading-[1.85] text-[#a0a09e]">
+            <div className="bio-text mt-11 max-w-[60ch] space-y-6 text-[1.2rem] leading-[1.66]">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
 
-            <div className="mt-12 flex flex-wrap items-center gap-8 pt-4 text-sm">
-              <Link href="/videos" className="text-link">
+            <div className="mt-14 flex flex-wrap items-center gap-x-9 gap-y-6">
+              <Link href="/videos" className="key-btn">
                 Watch performances
               </Link>
-              <Link
-                href="/gallery"
-                className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
-              >
+              <Link href="/gallery" className="arrow-link">
                 Gallery
               </Link>
-              <Link
-                href="/contact"
-                className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
-              >
+              <Link href="/contact" className="arrow-link">
                 Contact
               </Link>
             </div>
           </div>
-
-          {artistImageUrl && (
-            <div className="lg:sticky lg:top-12 lg:col-span-5">
-              <div className="photo-blend-soft aspect-[3/4] w-full">
-                <Image
-                  src={artistImageUrl}
-                  alt={
-                    biography?.artistImageAlt ||
-                    "Rohith Varadarajan, pianist and composer"
-                  }
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top brightness-[0.9] contrast-[1.08]"
-                />
-              </div>
-            </div>
-          )}
         </div>
       </section>
     </main>

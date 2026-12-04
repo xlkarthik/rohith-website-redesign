@@ -3,6 +3,7 @@ import Link from "next/link";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import GalleryGrid, { type GalleryItem } from "@/components/gallery-grid";
+import PageTitle from "@/components/page-title";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -39,32 +40,30 @@ type SanityGalleryImage = {
 export default async function Gallery() {
   const rawImages = await client.fetch<SanityGalleryImage[]>(galleryQuery);
 
-  const items: GalleryItem[] = rawImages.map((item) => {
-    const ratio = item.dimensions?.aspectRatio ?? 0.75;
-    return {
-      _id: item._id,
-      thumbUrl: urlFor(item.image).width(1400).fit("max").auto("format").url(),
-      fullUrl: urlFor(item.image).width(2200).fit("max").auto("format").url(),
-      caption: item.caption,
-      aspectRatio: ratio,
-    };
-  });
+  const items: GalleryItem[] = rawImages.map((item) => ({
+    _id: item._id,
+    thumbUrl: urlFor(item.image).width(1400).fit("max").auto("format").url(),
+    fullUrl: urlFor(item.image).width(2200).fit("max").auto("format").url(),
+    caption: item.caption,
+    aspectRatio: item.dimensions?.aspectRatio ?? 0.75,
+  }));
 
   return (
-    <main className="flex-1">
-      <section className="mx-auto max-w-[var(--page-width)] px-[var(--page-gutter)] pt-14 pb-24 lg:pt-20 lg:pb-32">
-        <GalleryGrid items={items} />
+    <main className="flex flex-1 flex-col">
+      <PageTitle title="Gallery" />
 
-        <div className="mt-24 flex flex-wrap items-center gap-8 text-sm">
-          <Link href="/videos" className="text-link">
-            Videos
-          </Link>
-          <Link
-            href="/biography"
-            className="text-[#8e8e8c] transition-colors hover:text-[#f3f3f1]"
-          >
-            Biography
-          </Link>
+      <section className="tone-ivory flex-1">
+        <div className="wrap py-12 lg:py-20">
+          <GalleryGrid items={items} />
+
+          <div className="mt-16 flex flex-wrap items-center gap-x-9 gap-y-6 lg:mt-24">
+            <Link href="/videos" className="arrow-link">
+              Videos
+            </Link>
+            <Link href="/biography" className="arrow-link">
+              Biography
+            </Link>
+          </div>
         </div>
       </section>
     </main>
