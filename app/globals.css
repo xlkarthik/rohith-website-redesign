@@ -15,9 +15,15 @@
   --page-max: 1360px;
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --header-h: 72px;
-  --keys-h: min(70vw, max(289px, 20.2vw));
+  --keys-h: clamp(190px, 48vw, 250px);
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --keys-h: min(70vw, max(289px, 20.2vw));
+  }
 }
 
 @media (min-width: 1024px) {
@@ -92,6 +98,11 @@
   h3,
   h4 {
     font-weight: 400;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   button {
@@ -453,6 +464,15 @@
 @media (hover: none) {
   .tilt-body {
     transform: none;
+  }
+
+  .print:hover {
+    translate: none;
+  }
+
+  .paper,
+  .paper:hover {
+    transform: rotateY(-5deg) rotateX(2deg) rotateZ(-0.6deg);
   }
 }
 

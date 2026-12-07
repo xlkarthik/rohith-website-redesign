@@ -3,6 +3,7 @@ import React from "react";
 type FormattedDescriptionProps = {
   text?: string | null;
   compact?: boolean;
+  clamped?: boolean;
 };
 
 function renderInlineEmphasis(line: string): React.ReactNode[] {
@@ -29,6 +30,7 @@ function renderInlineEmphasis(line: string): React.ReactNode[] {
 export default function FormattedDescription({
   text,
   compact = false,
+  clamped = false,
 }: FormattedDescriptionProps) {
   if (!text) return null;
 
@@ -59,6 +61,15 @@ export default function FormattedDescription({
     } else {
       proseBlocks.push(block);
     }
+  }
+
+  if (clamped) {
+    const joined = proseBlocks.join(" ");
+    return (
+      <p className="line-clamp-4 leading-[1.62] text-muted">
+        {renderInlineEmphasis(joined)}
+      </p>
+    );
   }
 
   return (

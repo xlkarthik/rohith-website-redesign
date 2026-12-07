@@ -14,7 +14,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  PCFShadowMap,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
@@ -164,12 +164,15 @@ export default function KeyboardCanvas() {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isCompactViewport = window.innerWidth < 768;
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.5 : 2)
+    );
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFShadowMap;
+    renderer.shadowMap.type = PCFSoftShadowMap;
 
     const canvas = renderer.domElement;
     canvas.style.display = "block";
@@ -188,11 +191,11 @@ export default function KeyboardCanvas() {
     const keyByMidi = new Map(keys.map((key) => [key.midi, key]));
 
     const whiteGeometry = new RoundedBoxGeometry(
-      0.95,
+      0.935,
       1,
       WHITE_LENGTH,
-      3,
-      0.045
+      4,
+      0.052
     );
     whiteGeometry.translate(0, -0.5, WHITE_LENGTH / 2);
 
@@ -201,8 +204,8 @@ export default function KeyboardCanvas() {
       0.58,
       1,
       BLACK_LENGTH,
-      3,
-      0.07
+      4,
+      0.068
     );
     const blackPositions = blackGeometry.attributes.position;
     for (let i = 0; i < blackPositions.count; i++) {
@@ -212,14 +215,15 @@ export default function KeyboardCanvas() {
       if (z > 0) blackPositions.setZ(i, z - 0.34 * rise);
     }
     blackGeometry.translate(0, 0, BLACK_LENGTH / 2 + 0.04);
+    blackGeometry.computeVertexNormals();
 
     const ivoryMaterial = new MeshStandardMaterial({
       color: 0xe8e1d0,
-      roughness: 0.42,
+      roughness: 0.5,
     });
     const ebonyMaterial = new MeshStandardMaterial({
       color: 0x0b0b0c,
-      roughness: 0.2,
+      roughness: 0.26,
     });
     const lacquerMaterial = new MeshStandardMaterial({
       color: 0x050505,
@@ -339,17 +343,33 @@ export default function KeyboardCanvas() {
     fill.position.set(-14, 16, 18);
     scene.add(fill);
 
+    // Dedicated overhead key light with a tight 4:1 orthographic shadow frustum
+    // fitted strictly to the 88-key span so shadows stay crisp and acne-free
+    // while scaling down cleanly for mobile phone GPUs.
+    const maxTex = renderer.capabilities.maxTextureSize || 2048;
+    const shadowW = Math.min(isCompactViewport ? 2048 : 4096, maxTex);
+    const shadowH = Math.min(isCompactViewport ? 512 : 1024, maxTex);
+    const shadowKey = new DirectionalLight(0xffe9cc, 1.05);
+    shadowKey.position.set(-4, 15, 9.5);
+    shadowKey.target.position.set(0, 0, 2.8);
+    shadowKey.castShadow = true;
+    shadowKey.shadow.mapSize.set(shadowW, shadowH);
+    shadowKey.shadow.camera.left = -27;
+    shadowKey.shadow.camera.right = 27;
+    shadowKey.shadow.camera.top = 6;
+    shadowKey.shadow.camera.bottom = -6;
+    shadowKey.shadow.camera.near = 4;
+    shadowKey.shadow.camera.far = 32;
+    shadowKey.shadow.bias = -0.00015;
+    shadowKey.shadow.normalBias = 0.04;
+    scene.add(shadowKey, shadowKey.target);
+
     // One warm lamp over the keys. It follows the pointer, or the phantom
     // hands when nobody is touching the keyboard.
-    const lamp = new SpotLight(0xffe9cc, 3.3);
+    const lamp = new SpotLight(0xffe9cc, 2.45);
     lamp.decay = 0;
     lamp.penumbra = 1;
-    lamp.castShadow = true;
-    lamp.shadow.mapSize.set(1024, 1024);
-    lamp.shadow.camera.near = 4;
-    lamp.shadow.camera.far = 40;
-    lamp.shadow.bias = -0.0006;
-    lamp.shadow.radius = 3;
+    lamp.castShadow = false;
     scene.add(lamp, lamp.target);
 
     // Framing -----------------------------------------------------------------
@@ -659,7 +679,7 @@ export default function KeyboardCanvas() {
         material.dispose();
       }
       sheetTexture.dispose();
-      lamp.shadow.map?.dispose();
+      shadowKey.shadow.map?.dispose();
       renderer.dispose();
       canvas.remove();
     };

@@ -86,7 +86,7 @@ export default async function Home() {
           <div className="wrap relative z-10 flex flex-1 flex-col">
             <div className="hero-stack relative flex flex-1 flex-col justify-end">
               {heroImageUrl && (
-                <div className="hero-photo hero-fade relative -mb-[22%] aspect-[4/5] w-full md:absolute md:inset-y-0 md:right-0 md:mb-0 md:aspect-auto md:w-[31%]">
+                <div className="hero-photo hero-fade relative -mb-[16%] aspect-[4/5] w-full sm:-mb-[22%] md:absolute md:inset-y-0 md:right-0 md:mb-0 md:aspect-auto md:w-[31%]">
                   <Image
                     src={heroImageUrl}
                     alt={
@@ -136,9 +136,9 @@ export default async function Home() {
       {/* Selected performances */}
       {reelVideos.length > 0 && (
         <section className="tone-ivory">
-          <div className="wrap py-20 lg:py-28">
+          <div className="wrap py-14 sm:py-20 lg:py-28">
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-              <h2 className="display text-[clamp(3.2rem,7.4vw,6.75rem)]">
+              <h2 className="display text-[clamp(2.9rem,7.4vw,6.75rem)]">
                 Selected performances
               </h2>
               <Link href="/videos" className="arrow-link mb-2">
@@ -146,7 +146,7 @@ export default async function Home() {
               </Link>
             </div>
 
-            <div className="mt-12 lg:mt-16">
+            <div className="mt-8 sm:mt-12 lg:mt-16">
               <PerformanceReel videos={reelVideos} />
             </div>
           </div>
@@ -156,7 +156,7 @@ export default async function Home() {
       {/* Press */}
       {homepage?.featuredPostTitle && (
         <section className="tone-ebony overflow-x-clip">
-          <div className="wrap grid grid-cols-1 items-center gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+          <div className="wrap grid grid-cols-1 items-center gap-x-16 gap-y-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-y-14 lg:py-32">
             {pressImageUrl && (
               <Depth className="tilt lg:col-span-5">
                 <a
@@ -212,7 +212,7 @@ export default async function Home() {
 
       {/* About */}
       <section className="tone-ivory">
-        <div className="wrap grid grid-cols-1 items-center gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+        <div className="wrap grid grid-cols-1 items-center gap-x-16 gap-y-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-y-14 lg:py-32">
           <div className="lg:col-span-7">
             <h2 className="label text-muted">About</h2>
 
