@@ -47,6 +47,7 @@
 }
 
 .tone-ivory {
+  color-scheme: light;
   --bg: #ece6d8;
   --fg: #131211;
   --muted: #57534b;
@@ -117,6 +118,18 @@
   ::selection {
     background: var(--felt);
     color: var(--ivory);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--fg);
+    -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+    caret-color: var(--fg);
+    transition: background-color 9999s ease-out 0s;
   }
 }
 
